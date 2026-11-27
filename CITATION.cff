@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use SofTer, please cite the paper below."
+title: "SofTer: Software for tertiary-current-distribution simulations of capacitive deionization"
+authors:
+  - family-names: Nordstrand
+    given-names: Johan
+type: software
+license: CC-BY-4.0
+keywords:
+  - capacitive deionization
+  - desalination
+  - COMSOL
+  - finite element
+  - tertiary current distribution
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Nordstrand
+      given-names: Johan
+  title: "SofTer: Theory, software, and video tutorial for simulating capacitive deionization with tertiary current distributions"
+  journal: Desalination
+  volume: 566
+  start: 116899
+  year: 2023
+  doi: 10.1016/j.desal.2023.116899
+references:
+  - type: data
+    authors:
+      - family-names: Nordstrand
+        given-names: Johan
+    title: "SofTer Software and Tutorial"
+    publisher:
+      name: Mendeley Data
+    version: "1"
+    year: 2023
+    doi: 10.17632/twx7z52btv.1

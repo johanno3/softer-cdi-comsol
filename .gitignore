@@ -1,0 +1,12 @@
+# COMSOL lock and recovery files
+*.lock
+*.mph.lock
+*.recovery
+
+# Local copies with stored solutions or extra exports
+*_solved.mph
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

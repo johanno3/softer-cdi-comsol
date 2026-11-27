@@ -1,0 +1,74 @@
+# SofTer
+
+**Software for Tertiary-current-distribution simulations of capacitive deionization (CDI)**, built in COMSOL Multiphysics.
+
+SofTer is a single COMSOL model that simulates a wide range of CDI processes in one framework: flow-by and flow-through CDI, membrane CDI (MCDI), flow-electrode CDI (FCDI), intercalation electrodes, and multi-ion solutions, with constant-voltage (CV) or constant-current (CC) charging in continuous or batch flow. Every ionic species is resolved individually through a tertiary current distribution (Nernst–Planck transport with porous electrodes), and the model includes numerical stabilization so that otherwise unstable cases (ion starvation, near-full intercalation, multi-ion adsorption balance) still run.
+
+The theory, benchmarks, and case studies are described in the accompanying paper:
+
+> J. Nordstrand, *SofTer: Theory, software, and video tutorial for simulating capacitive deionization with tertiary current distributions*, Desalination 566 (2023) 116899. https://doi.org/10.1016/j.desal.2023.116899 (open access)
+
+A video tutorial is deposited with the original release on Mendeley Data: https://doi.org/10.17632/twx7z52btv.1
+
+## Repository contents
+
+| Path | What it is |
+|---|---|
+| `model/SofTer.mph` | The COMSOL model (history compacted, no stored solutions). Open this to run simulations. |
+| `model/SofTer.java` | The same model exported as COMSOL Java code. Readable without a COMSOL licence, and shows every geometry, physics, mesh and solver setting as text so changes can be tracked with git. |
+| `docs/configuration.md` | **How to switch between CDI variants**: which nodes to enable/disable for CC, batch flow, MCDI, FCDI, flow-through, intercalation, multi-ion. |
+| `docs/parameters.md` | All model parameters with default values, grouped as in the model. |
+| `CHANGELOG.md` | Changes relative to the original 2023 release, including a bug fix for multi-ion FCDI. |
+
+## Requirements
+
+- **COMSOL Multiphysics 6.3** (the model was last saved in 6.3.0.420; older versions cannot open it).
+- A module providing the **Tertiary Current Distribution, Nernst–Planck** interface (e.g. the Electrochemistry, Battery Design, Corrosion or Electrodeposition Module).
+- For the 2D component only: a module providing the **Brinkman Equations** interface (e.g. the CFD, Porous Media Flow or Subsurface Flow Module). The 1D components do not need it.
+
+## Quick start
+
+1. Open `model/SofTer.mph` in COMSOL.
+2. Pick the component that fits your case and run its study:
+
+   | Component | Study | Use for |
+   |---|---|---|
+   | Component 1 [use with 2D] | Study 1 [run with 2D] | Spatially resolved flow-by CDI including the water flow field (Brinkman). |
+   | Component 2 [use with 1D] | Study 2 [run with 1D] | Fast simulations of a single salt (K⁺/Cl⁻); also FCDI and flow-through CDI. |
+   | Component 3 [use with multi-ion] | Study 3 [run with 1D multi-ion] | Mixtures (K⁺, Ca²⁺, Cl⁻), selectivity. |
+
+   The paper shows that 1D and 2D give very similar effluent output for standard CV charging, so 1D is usually enough unless you need the internal 2D fields.
+3. The default configuration is **flow-by CDI with carbon electrodes, continuous flow, CV charging** (0.6 V, 20 mM, two 7500 s half-cycles). Results appear under the *Results* node, grouped per study (outlet concentration, current, adsorption, Donnan potential, cumulative removal/charge, field plots).
+4. To simulate your own device, edit the **Parameters** (see `docs/parameters.md`). Start with the three fitting parameters, which should be fitted to experimental data:
+   - `C`: capacitance (storage capacity)
+   - `Rc`: total circuit resistance (charging speed)
+   - `mu_att_K`: micropore attraction (charge efficiency)
+
+   Then set the structural, operational and material groups to match your device.
+5. To switch to another CDI variant, follow `docs/configuration.md`.
+
+## How the model is organized
+
+Each component contains the same set of interfaces:
+
+- **Tertiary Current Distribution, Nernst–Planck**: ionic transport, currents, porous electrodes; sub-nodes for membranes and intercalation.
+- **Brinkman Equations** (2D only): water flow through spacer and electrodes.
+- **Charging Mode: Choose One**: CV or CC operation (effective/external voltage).
+- **Flow Mode: Choose One**: continuous or batch flow.
+- **Events Switching**: switching between desalination and regeneration, by time or optionally by voltage thresholds.
+- **(Local) Adsorption** and **Local Donnan/Micropore Potential**: charge and adsorption balance in the electrode micropores (modified Donnan model), with sub-nodes for FCDI.
+- **Probe: Cumulative**: cumulative salt removal and charge.
+
+Nodes that belong to a specific variant are labelled in the model tree, e.g. `[enable with membrane]`, `[disable with intercalation]`, `[optional]`. Disabled (greyed-out) nodes are features that are switched off in the default configuration.
+
+## Citation
+
+If you use SofTer, please cite the paper above. Citation metadata is provided in `CITATION.cff`, so GitHub shows a "Cite this repository" button.
+
+## License
+
+Copyright © 2023–2026 Johan Nordstrand. Released under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](LICENSE): you may use, share and adapt the model, including commercially, as long as you give appropriate credit by citing the paper above.
+
+## Contact
+
+Johan Nordstrand
