@@ -5,14 +5,15 @@
 import com.comsol.model.*;
 import com.comsol.model.util.*;
 
-/** Model exported on Nov 27 2026, 12:52 by COMSOL 6.3.0.420. */
+/** Model exported on Nov 30 2026, 11:59 by COMSOL 6.3.0.420. */
 public class SofTer {
 
   public static Model run() {
     Model model = ModelUtil.create("Model");
 
+    model.modelPath("C:\\Users\\nords\\Documents\\SofTer");
 
-    model.label("SofTer.mph");
+    model.label("SofTer_fix.mph");
 
     model.param().group().create("par2");
     model.param("par2").set("C", "20.01 [F/g]*mass", "Capacitance");
@@ -321,6 +322,7 @@ public class SofTer {
     model.component("comp3").material().create("mat7", "Common");
     model.component("comp3").material().create("mat8", "Common");
     model.component("comp3").material().create("mat9", "Common");
+    model.component("comp2").material().create("mat10", "Common");
     model.component("comp1").material("mat1").propertyGroup()
          .create("ElectrolyteConductivity", "ElectrolyteConductivity", "Electrolyte conductivity");
     model.component("comp1").material("mat2").selection().set(1, 3, 5);
@@ -388,6 +390,8 @@ public class SofTer {
     model.component("comp3").material("mat9").selection().set(2, 3);
     model.component("comp3").material("mat9").propertyGroup()
          .create("ElectrolyteConductivity", "ElectrolyteConductivity", "Electrolyte conductivity");
+    model.component("comp2").material("mat10").propertyGroup()
+         .create("ElectrodePotential", "ElectrodePotential", "Equilibrium potential");
 
     model.component("comp1").physics().create("br", "Brinkman", "geom1");
     model.component("comp1").physics("br").create("porous1", "PorousMedium", 2);
@@ -466,14 +470,14 @@ public class SofTer {
     model.component("comp1").physics("ev").create("expl2", "ExplicitEvent", -1);
     model.component("comp1").physics("ev").create("impl1", "ImplicitEvent", -1);
     model.component("comp1").physics("ev").create("impl2", "ImplicitEvent", -1);
-    model.component("comp1").physics("ev").create("is1", "IndicatorStates", -1);
-    model.component("comp1").physics().create("dode", "DomainODE", "geom1");
-    model.component("comp1").physics("dode").field("dimensionless").component(new String[]{"cads_K", "cads_Cl"});
 
     return model;
   }
 
   public static Model run2(Model model) {
+    model.component("comp1").physics("ev").create("is1", "IndicatorStates", -1);
+    model.component("comp1").physics().create("dode", "DomainODE", "geom1");
+    model.component("comp1").physics("dode").field("dimensionless").component(new String[]{"cads_K", "cads_Cl"});
     model.component("comp1").physics("dode").prop("Units").set("DependentVariableQuantity", "none");
     model.component("comp1").physics("dode").prop("Units").set("CustomDependentVariableUnit", "mM");
     model.component("comp1").physics("dode").selection().set(2, 4);
@@ -501,6 +505,11 @@ public class SofTer {
     model.component("comp2").physics("tcd2").feature("pce1").feature("per3").selection().set(2, 3);
     model.component("comp2").physics("tcd2").feature("pce1").create("per4", "PorousElectrodeReaction", 1);
     model.component("comp2").physics("tcd2").feature("pce1").feature("per4").selection().set(3);
+    model.component("comp2").physics("tcd2").feature("pce1").create("pdl1", "PorousMatrixDoubleLayerCapacitance", 1);
+    model.component("comp2").physics("tcd2").feature("pce1").create("per5", "PorousElectrodeReaction", 1);
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5").selection().set(1, 2);
+    model.component("comp2").physics("tcd2").feature("pce1").create("per6", "PorousElectrodeReaction", 1);
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per6").selection().set(2, 3);
     model.component("comp2").physics("tcd2").create("pot1", "ElectricPotential", 0);
     model.component("comp2").physics("tcd2").feature("pot1").selection().set(1);
     model.component("comp2").physics("tcd2").create("pot2", "ElectricPotential", 0);
@@ -834,13 +843,13 @@ public class SofTer {
          .set("pieces", new String[][]{{"274.0", "568.0", "0.07739832+2.071003E-4*T^1-1.23147E-6*T^2+2.344068E-9*T^3-3.033107E-12*T^4+1.758716E-15*T^5"}, {"568.0", "647.0", "-109.3735+0.9291756*T^1-0.003154159*T^2+5.351438E-6*T^3-4.539449E-9*T^4+1.540327E-12*T^5"}});
     model.component("comp1").material("mat2").propertyGroup("def")
          .set("thermalconductivity", new String[]{"k_liquid_2(T[1/K])[W/(m*K)]", "0", "0", "0", "k_liquid_2(T[1/K])[W/(m*K)]", "0", "0", "0", "k_liquid_2(T[1/K])[W/(m*K)]"});
-    model.component("comp1").material("mat2").propertyGroup("def")
-         .set("thermalexpansioncoefficient", new String[]{"(alpha_liquid_2(T[1/K])[1/K]+(Tempref-293[K])*if(abs(T-Tempref)>1e-3,(alpha_liquid_2(T[1/K])[1/K]-alpha_liquid_2(Tempref[1/K])[1/K])/(T-Tempref),d(alpha_liquid_2(T[1/K])[1/K],T)))/(1+alpha_liquid_2(Tempref[1/K])[1/K]*(Tempref-293[K]))", "0", "0", "0", "(alpha_liquid_2(T[1/K])[1/K]+(Tempref-293[K])*if(abs(T-Tempref)>1e-3,(alpha_liquid_2(T[1/K])[1/K]-alpha_liquid_2(Tempref[1/K])[1/K])/(T-Tempref),d(alpha_liquid_2(T[1/K])[1/K],T)))/(1+alpha_liquid_2(Tempref[1/K])[1/K]*(Tempref-293[K]))", "0", "0", "0", "(alpha_liquid_2(T[1/K])[1/K]+(Tempref-293[K])*if(abs(T-Tempref)>1e-3,(alpha_liquid_2(T[1/K])[1/K]-alpha_liquid_2(Tempref[1/K])[1/K])/(T-Tempref),d(alpha_liquid_2(T[1/K])[1/K],T)))/(1+alpha_liquid_2(Tempref[1/K])[1/K]*(Tempref-293[K]))"});
 
     return model;
   }
 
   public static Model run3(Model model) {
+    model.component("comp1").material("mat2").propertyGroup("def")
+         .set("thermalexpansioncoefficient", new String[]{"(alpha_liquid_2(T[1/K])[1/K]+(Tempref-293[K])*if(abs(T-Tempref)>1e-3,(alpha_liquid_2(T[1/K])[1/K]-alpha_liquid_2(Tempref[1/K])[1/K])/(T-Tempref),d(alpha_liquid_2(T[1/K])[1/K],T)))/(1+alpha_liquid_2(Tempref[1/K])[1/K]*(Tempref-293[K]))", "0", "0", "0", "(alpha_liquid_2(T[1/K])[1/K]+(Tempref-293[K])*if(abs(T-Tempref)>1e-3,(alpha_liquid_2(T[1/K])[1/K]-alpha_liquid_2(Tempref[1/K])[1/K])/(T-Tempref),d(alpha_liquid_2(T[1/K])[1/K],T)))/(1+alpha_liquid_2(Tempref[1/K])[1/K]*(Tempref-293[K]))", "0", "0", "0", "(alpha_liquid_2(T[1/K])[1/K]+(Tempref-293[K])*if(abs(T-Tempref)>1e-3,(alpha_liquid_2(T[1/K])[1/K]-alpha_liquid_2(Tempref[1/K])[1/K])/(T-Tempref),d(alpha_liquid_2(T[1/K])[1/K],T)))/(1+alpha_liquid_2(Tempref[1/K])[1/K]*(Tempref-293[K]))"});
     model.component("comp1").material("mat2").propertyGroup("def")
          .set("heatcapacity", "C_liquid_2(T[1/K])[J/(kg*K)]");
     model.component("comp1").material("mat2").propertyGroup("def").set("HC", "HC_liquid_2(T[1/K])[J/(mol*K)]");
@@ -1078,6 +1087,9 @@ public class SofTer {
     model.component("comp3").material("mat9").label("Membrane");
     model.component("comp3").material("mat9").propertyGroup("ElectrolyteConductivity")
          .set("sigmal", new String[]{"2/R_const/295[K]*F_const^2*max(D_K*cK,D_Cl*cCl)", "0", "0", "0", "2/R_const/295[K]*F_const^2*max(D_K*cK,D_Cl*cCl)", "0", "0", "0", "2/R_const/295[K]*F_const^2*max(D_K*cK,D_Cl*cCl)"});
+    model.component("comp2").material("mat10").label("test_mat");
+    model.component("comp2").material("mat10").propertyGroup("ElectrodePotential").set("Eeq", "0");
+    model.component("comp2").material("mat10").propertyGroup("ElectrodePotential").addInput("concentration");
 
     model.component("comp1").physics("br").prop("PhysicalModelProperty")
          .set("PorousWallTreatment", "PorousResolvedWall");
@@ -1119,6 +1131,11 @@ public class SofTer {
     model.component("comp1").physics("tcd").feature("ice1")
          .set("D_cCl", new String[][]{{"D_Cl"}, {"0"}, {"0"}, {"0"}, {"D_Cl"}, {"0"}, {"0"}, {"0"}, {"D_Cl"}});
     model.component("comp1").physics("tcd").feature("init1").set("initc", new String[][]{{"c0"}, {"c0"}});
+
+    return model;
+  }
+
+  public static Model run4(Model model) {
     model.component("comp1").physics("tcd").feature("dcont1").set("pairDisconnect", true);
     model.component("comp1").physics("tcd").feature("dcont1").label("Continuity");
     model.component("comp1").physics("tcd").feature("pce1").set("u_src", "root.comp1.u");
@@ -1133,11 +1150,6 @@ public class SofTer {
     model.component("comp1").physics("tcd").feature("pce1").set("epsl", "pM");
     model.component("comp1").physics("tcd").feature("pce1").set("taul", 2);
     model.component("comp1").physics("tcd").feature("pce1").set("epss", "1-ptot");
-
-    return model;
-  }
-
-  public static Model run4(Model model) {
     model.component("comp1").physics("tcd").feature("pce1").set("DiffusionCorrModel", "Tortuosity");
     model.component("comp1").physics("tcd").feature("pce1").set("FilmResistanceType", "SurfaceResistance");
     model.component("comp1").physics("tcd").feature("pce1").set("Rfilm", "(1/k_film)*c0/((cK+cCl)/2) *Rc*a*vol");
@@ -1231,7 +1243,7 @@ public class SofTer {
     model.component("comp1").physics("Veff").feature("ge1").label("Constant Voltage (CV)");
     model.component("comp1").physics("Veff").feature("ge2").set("name", new String[][]{{"V"}, {"Vext"}});
     model.component("comp1").physics("Veff").feature("ge2")
-         .set("equation", new String[][]{{"(isCCdisch==1)*((step3(t[1/s])-current/(iCC_0*(-1+2*ON))))+(isCCdisch!=1)*((step3(t[1/s])-current/iCC_0)*(ON>0)+(V+Rc*current)*(ON<=0))"}, {"Vext-(V+Rc*current)"}});
+         .set("equation", new String[][]{{"(isCCdisch==1)*((step3(t[1/s])*0+1-current/(iCC_0*(-1+2*ON))))+(isCCdisch!=1)*((step3(t[1/s])-current/iCC_0)*(ON>0)+(V+Rc*current)*(ON<=0))"}, {"Vext-(V+Rc*current)"}});
     model.component("comp1").physics("Veff").feature("ge2").set("initialValueU", new int[][]{{0}, {0}});
     model.component("comp1").physics("Veff").feature("ge2").set("initialValueUt", new int[][]{{0}, {0}});
     model.component("comp1").physics("Veff").feature("ge2").set("description", new String[][]{{""}, {""}});
@@ -1309,6 +1321,8 @@ public class SofTer {
     model.component("comp2").physics("tcd2").prop("Ac").set("Ac", "W*L");
     model.component("comp2").physics("tcd2").feature("sp1").set("z", new String[][]{{"zK"}, {"zCl"}});
     model.component("comp2").physics("tcd2").feature("sp1").label("Species Charges");
+    model.component("comp2").physics("tcd2").feature("ice1")
+         .set("u", new String[][]{{"volFlow/L/W*isFlowThrough"}, {"0"}, {"0"}});
     model.component("comp2").physics("tcd2").feature("ice1").set("epsilonr_mat", "from_mat");
     model.component("comp2").physics("tcd2").feature("ice1")
          .set("epsilonr", new int[][]{{1}, {0}, {0}, {0}, {1}, {0}, {0}, {0}, {1}});
@@ -1336,17 +1350,26 @@ public class SofTer {
     model.component("comp2").physics("tcd2").feature("pce1").feature("per1").active(false);
     model.component("comp2").physics("tcd2").feature("pce1").feature("per1").label("Dummy");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per2").set("Vi0", new int[][]{{0}, {1}});
-    model.component("comp2").physics("tcd2").feature("pce1").feature("per2").set("Eeq_mat", "userdef");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per2")
+         .set("Eeq_ref", "pd + pm + Vpre_anode + Vstab*step_int(0.1/2*cCl/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per2").set("MaterialOption", "mat10");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per2")
          .set("Eeq", "pd + pm + Vpre_anode + Vstab*step_int(0.1/2*cCl/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per2")
+         .set("cref", new String[][]{{"cK"}, {"cCl"}});
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per2").set("i0Type", "userdef");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per2")
          .set("i0", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per2").set("Viad", 0);
     model.component("comp2").physics("tcd2").feature("pce1").feature("per2").label("Double Layer Reaction Anode");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per3").set("Vi0", new int[][]{{-1}, {0}});
-    model.component("comp2").physics("tcd2").feature("pce1").feature("per3").set("Eeq_mat", "userdef");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per3")
+         .set("Eeq_ref", "pd + pm + Vpre_cathode - Vstab*step_int(0.1/2*cK/c0)");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per3")
          .set("Eeq", "pd + pm + Vpre_cathode - Vstab*step_int(0.1/2*cK/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per3")
+         .set("cref", new String[][]{{"cK"}, {"cCl"}});
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per3").set("i0Type", "userdef");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per3")
          .set("i0", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per3").set("Viad", 0);
@@ -1363,6 +1386,32 @@ public class SofTer {
     model.component("comp2").physics("tcd2").feature("pce1").feature("per4").active(false);
     model.component("comp2").physics("tcd2").feature("pce1").feature("per4")
          .label("Intercalation Cathode [enable with intercalation]");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("pdl1").active(false);
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5").set("Vi0", new int[][]{{0}, {1}});
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5")
+         .set("Eeq_ref", "pd + pm + Vpre_anode + Vstab*step_int(0.1/2*cCl/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5").set("Eeq_mat", "userdef");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5")
+         .set("Eeq", "pd + pm + Vpre_anode + Vstab*step_int(0.1/2*cCl/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5")
+         .set("i0_ref", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5")
+         .set("i0", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5").set("Av", "a");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5").active(false);
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5").label("Double Layer Anode");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per6")
+         .set("Eeq_ref", "pd + pm + Vpre_cathode - Vstab*step_int(0.1/2*cK/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per6").set("Eeq_mat", "userdef");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per6")
+         .set("Eeq", "pd + pm + Vpre_cathode - Vstab*step_int(0.1/2*cK/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per6")
+         .set("i0_ref", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per6")
+         .set("i0", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per6").set("Av", "a");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per6").active(false);
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per6").label("Double Layer Cathode ");
     model.component("comp2").physics("tcd2").feature("pot1").set("phisbnd", "V/2");
     model.component("comp2").physics("tcd2").feature("pot2").set("phisbnd", "-V/2");
     model.component("comp2").physics("tcd2").feature("tel1").set("ThinLayerType", "IonExchangeMembrane");
@@ -1432,7 +1481,7 @@ public class SofTer {
     model.component("comp2").physics("ge3").feature("ge1").label("Constant Voltage (CV)");
     model.component("comp2").physics("ge3").feature("ge2").set("name", new String[][]{{"V"}, {"Vext"}});
     model.component("comp2").physics("ge3").feature("ge2")
-         .set("equation", new String[][]{{"(isCCdisch==1)*((step3(t[1/s])-current/(iCC_0*(-1+2*ON))))+(isCCdisch!=1)*((step3(t[1/s])-current/iCC_0)*(ON>0)+(V+Rc*current)*(ON<=0))"}, {"Vext-(V+Rc*current)"}});
+         .set("equation", new String[][]{{"(isCCdisch==1)*((1-current/(iCC_0*(-1+2*ON))))+(isCCdisch!=1)*((step3(t[1/s])-current/iCC_0)*(ON>0)+(V+Rc*current)*(ON<=0))"}, {"Vext-(V+Rc*current)"}});
     model.component("comp2").physics("ge3").feature("ge2").set("initialValueU", new int[][]{{0}, {0}});
     model.component("comp2").physics("ge3").feature("ge2").set("initialValueUt", new int[][]{{0}, {0}});
     model.component("comp2").physics("ge3").feature("ge2").set("description", new String[][]{{""}, {""}});
@@ -1452,6 +1501,11 @@ public class SofTer {
     model.component("comp2").physics("ge4").feature("ge2").set("initialValueU", "c0");
     model.component("comp2").physics("ge4").feature("ge2").set("SourceTermQuantity", "none");
     model.component("comp2").physics("ge4").feature("ge2").set("CustomSourceTermUnit", "mM/s");
+
+    return model;
+  }
+
+  public static Model run5(Model model) {
     model.component("comp2").physics("ge4").feature("ge2").active(false);
     model.component("comp2").physics("ge4").feature("ge2").label("Batch Flow [optional]");
     model.component("comp2").physics("ev2").label("Events Switching");
@@ -1500,11 +1554,6 @@ public class SofTer {
     model.component("comp3").physics("tcd3").prop("SpeciesProperties").set("FromElectroneutrality", 2);
     model.component("comp3").physics("tcd3").feature("sp1").set("z", new String[][]{{"zK"}, {"zCl"}, {"zCa"}});
     model.component("comp3").physics("tcd3").feature("sp1").label("Species Charges");
-
-    return model;
-  }
-
-  public static Model run5(Model model) {
     model.component("comp3").physics("tcd3").feature("ice1")
          .set("u", new String[][]{{"volFlow/L/W*isFlowThrough"}, {"0"}, {"0"}});
     model.component("comp3").physics("tcd3").feature("ice1").set("epsilonr_mat", "from_mat");
@@ -1545,10 +1594,13 @@ public class SofTer {
     model.component("comp3").physics("tcd3").feature("pce1").feature("per1").active(false);
     model.component("comp3").physics("tcd3").feature("pce1").feature("per1").label("Dummy");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per2").set("Vi0", new int[][]{{0}, {1}, {0}});
-    model.component("comp3").physics("tcd3").feature("pce1").feature("per2").set("Eeq_mat", "userdef");
+    model.component("comp3").physics("tcd3").feature("pce1").feature("per2").set("Eeq_ref", "pd + pm + Vpre_anode");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per2").set("Eeq", "pd + pm + Vpre_anode");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per2")
          .set("ElectrolyteSpecies", new String[][]{{"cK"}, {"cCl"}, {"cK3"}});
+    model.component("comp3").physics("tcd3").feature("pce1").feature("per2")
+         .set("cref", new String[][]{{"cK"}, {"cCl"}, {"cCa"}});
+    model.component("comp3").physics("tcd3").feature("pce1").feature("per2").set("i0Type", "userdef");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per2")
          .set("i0", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per2")
@@ -1557,10 +1609,14 @@ public class SofTer {
     model.component("comp3").physics("tcd3").feature("pce1").feature("per2").set("Viad", 0);
     model.component("comp3").physics("tcd3").feature("pce1").feature("per2").label("Double Layer Reaction Anode");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per3").set("Vi0", new int[][]{{-1}, {0}, {0}});
-    model.component("comp3").physics("tcd3").feature("pce1").feature("per3").set("Eeq_mat", "userdef");
+    model.component("comp3").physics("tcd3").feature("pce1").feature("per3")
+         .set("Eeq_ref", "pd + pm + Vpre_cathode");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per3").set("Eeq", "pd + pm + Vpre_cathode");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per3")
          .set("ElectrolyteSpecies", new String[][]{{"cK"}, {"cCl"}, {"cK3"}});
+    model.component("comp3").physics("tcd3").feature("pce1").feature("per3")
+         .set("cref", new String[][]{{"cK"}, {"cCl"}, {"cCa"}});
+    model.component("comp3").physics("tcd3").feature("pce1").feature("per3").set("i0Type", "userdef");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per3")
          .set("i0", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per3")
@@ -1568,7 +1624,8 @@ public class SofTer {
     model.component("comp3").physics("tcd3").feature("pce1").feature("per3").set("Av", "a");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per3").set("Viad", 0);
     model.component("comp3").physics("tcd3").feature("pce1").feature("per3").label("Double Layer Reaction Cathode");
-    model.component("comp3").physics("tcd3").feature("pce1").feature("per4").set("Vi0", new int[][]{{-1}, {0}, {0}});
+    model.component("comp3").physics("tcd3").feature("pce1").feature("per4")
+         .set("Vi0", new String[][]{{"-1/zK"}, {"0"}, {"0"}});
     model.component("comp3").physics("tcd3").feature("pce1").feature("per4")
          .set("Eeq_ref", "Eref -g*(soc_K-0.5) - gavg*soc_Ca -log(soc_K/(1-soc))*V_T + Vstab*(step_int(soc_K)-step_int(1-soc)-step_int(cK/0.1[M]))");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per4")
@@ -1580,7 +1637,8 @@ public class SofTer {
     model.component("comp3").physics("tcd3").feature("pce1").feature("per4").active(false);
     model.component("comp3").physics("tcd3").feature("pce1").feature("per4")
          .label("Intercalation Cathode 1 [enable with intercalation]");
-    model.component("comp3").physics("tcd3").feature("pce1").feature("per5").set("Vi0", new int[][]{{0}, {0}, {-1}});
+    model.component("comp3").physics("tcd3").feature("pce1").feature("per5")
+         .set("Vi0", new String[][]{{"0"}, {"0"}, {"-1/zCa"}});
     model.component("comp3").physics("tcd3").feature("pce1").feature("per5")
          .set("Eeq_ref", "Eref_Ca -g_Ca*(soc_Ca-0.5) -gavg*soc_K -log(soc_Ca/(1-soc))*V_T + Vstab*(step_int(soc_Ca)-step_int(1-soc)-step_int(cCa/0.1[M]))");
     model.component("comp3").physics("tcd3").feature("pce1").feature("per5")
@@ -1674,7 +1732,7 @@ public class SofTer {
     model.component("comp3").physics("ge6").feature("ge1").label("Constant Voltage (CV)");
     model.component("comp3").physics("ge6").feature("ge2").set("name", new String[][]{{"V"}, {"Vext"}});
     model.component("comp3").physics("ge6").feature("ge2")
-         .set("equation", new String[][]{{"(isCCdisch==1)*((step3(t[1/s])-current/(iCC_0*(-1+2*ON))))+(isCCdisch!=1)*((step3(t[1/s])-current/iCC_0)*(ON>0)+(V+Rc*current)*(ON<=0))"}, {"Vext-(V+Rc*current)"}});
+         .set("equation", new String[][]{{"(isCCdisch==1)*((1-current/(iCC_0*(-1+2*ON))))+(isCCdisch!=1)*((step3(t[1/s])-current/iCC_0)*(ON>0)+(V+Rc*current)*(ON<=0))"}, {"Vext-(V+Rc*current)"}});
     model.component("comp3").physics("ge6").feature("ge2").set("initialValueU", new int[][]{{0}, {0}});
     model.component("comp3").physics("ge6").feature("ge2").set("initialValueUt", new int[][]{{0}, {0}});
     model.component("comp3").physics("ge6").feature("ge2").set("description", new String[][]{{""}, {""}});
@@ -1819,6 +1877,11 @@ public class SofTer {
     model.component("comp2").probe("var2").set("table", "tbl1");
     model.component("comp2").probe("var2").set("window", "window2");
     model.component("comp2").probe("var2").set("unit", "1");
+
+    return model;
+  }
+
+  public static Model run6(Model model) {
     model.component("comp2").probe("dom12").active(false);
     model.component("comp2").probe("dom12").label("State of charge [enable with intercalation]");
     model.component("comp2").probe("dom12").set("probename", "soc_probe");
@@ -1884,11 +1947,6 @@ public class SofTer {
     model.component("comp3").probe("dom5").set("probename", "c_out_Cl");
     model.component("comp3").probe("dom5").set("expr", "cCl");
     model.component("comp3").probe("dom5").set("unit", "mol/m^3");
-
-    return model;
-  }
-
-  public static Model run6(Model model) {
     model.component("comp3").probe("dom5").set("descr", "Concentration");
     model.component("comp3").probe("dom5").set("table", "tbl1");
     model.component("comp3").probe("dom5").set("window", "window2");
@@ -2085,22 +2143,22 @@ public class SofTer {
     model.sol("sol8").feature("t1").create("i1", "Iterative");
     model.sol("sol8").feature("t1").create("i2", "Iterative");
     model.sol("sol8").feature("t1").feature("i1").create("mg1", "Multigrid");
-    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("pr").create("so1", "SOR");
-    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("po").create("so1", "SOR");
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("pr").create("sl1", "SORLine");
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("po").create("sl1", "SORLine");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("cs").create("d1", "Direct");
     model.sol("sol8").feature("t1").feature("i2").create("mg1", "Multigrid");
-    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("pr").create("so1", "SOR");
-    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("po").create("so1", "SOR");
+    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("pr").create("sl1", "SORLine");
+    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("po").create("sl1", "SORLine");
     model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("cs").create("d1", "Direct");
     model.sol("sol8").feature("t1").feature().remove("fcDef");
     model.sol().create("sol11");
 
     model.result().dataset().remove("dset13");
-    model.result().dataset("dset10").set("solution", "sol11");
+    model.result().dataset("dset4").set("solution", "sol11");
     model.result().dataset().remove("dset14");
-    model.result().dataset("dset11").set("solution", "sol11");
+    model.result().dataset("dset5").set("solution", "sol11");
     model.result().dataset().remove("dset15");
-    model.result().dataset("dset12").set("solution", "sol11");
+    model.result().dataset("dset6").set("solution", "sol11");
 
     model.sol("sol11").attach("std3");
     model.sol("sol11").create("st1", "StudyStep");
@@ -2111,12 +2169,12 @@ public class SofTer {
     model.sol("sol11").feature("t1").create("i1", "Iterative");
     model.sol("sol11").feature("t1").create("i2", "Iterative");
     model.sol("sol11").feature("t1").feature("i1").create("mg1", "Multigrid");
-    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("pr").create("so1", "SOR");
-    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("po").create("so1", "SOR");
+    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("pr").create("sl1", "SORLine");
+    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("po").create("sl1", "SORLine");
     model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("cs").create("d1", "Direct");
     model.sol("sol11").feature("t1").feature("i2").create("mg1", "Multigrid");
-    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("pr").create("so1", "SOR");
-    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("po").create("so1", "SOR");
+    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("pr").create("sl1", "SORLine");
+    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("po").create("sl1", "SORLine");
     model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("cs").create("d1", "Direct");
     model.sol("sol11").feature("t1").feature().remove("fcDef");
 
@@ -2139,7 +2197,6 @@ public class SofTer {
     model.result().dataset().create("avh13", "Average");
     model.result().dataset().create("avh14", "Average");
     model.result().dataset("dset4").set("probetag", "var2");
-    model.result().dataset("dset4").set("solution", "sol9");
     model.result().dataset("dset4").set("comp", "comp2");
     model.result().dataset("avh1").set("probetag", "dom3");
     model.result().dataset("avh1").set("data", "dset4");
@@ -2150,7 +2207,6 @@ public class SofTer {
     model.result().dataset("int1").selection().geom("geom3", 1);
     model.result().dataset("int1").selection().set(1);
     model.result().dataset("dset5").set("probetag", "var1");
-    model.result().dataset("dset5").set("solution", "sol9");
     model.result().dataset("dset5").set("comp", "comp1");
     model.result().dataset("avh2").set("probetag", "bnd1");
     model.result().dataset("avh2").set("data", "dset5");
@@ -2163,7 +2219,6 @@ public class SofTer {
     model.result().dataset("avh3").set("probetag", "dom2");
     model.result().dataset("avh3").set("data", "dset5");
     model.result().dataset("dset6").set("probetag", "dom8");
-    model.result().dataset("dset6").set("solution", "sol9");
     model.result().dataset("int3").set("probetag", "dom6");
     model.result().dataset("int3").set("data", "dset6");
     model.result().dataset("int3").selection().geom("geom4", 1);
@@ -2186,6 +2241,9 @@ public class SofTer {
     model.result().dataset("avh8").set("data", "dset6");
     model.result().dataset("avh9").set("probetag", "dom15");
     model.result().dataset("avh9").set("data", "dset6");
+    model.result().dataset("dset10").set("solution", "sol11");
+    model.result().dataset("dset11").set("solution", "sol11");
+    model.result().dataset("dset12").set("solution", "sol11");
     model.result().dataset("avh10").set("probetag", "point1");
     model.result().dataset("avh10").set("data", "dset6");
     model.result().dataset("avh11").set("probetag", "point2");
@@ -2316,6 +2374,11 @@ public class SofTer {
     model.result("pg11").create("surf1", "Surface");
     model.result("pg11").create("arws1", "ArrowSurface");
     model.result("pg11").feature("surf1").set("expr", "phis2");
+
+    return model;
+  }
+
+  public static Model run7(Model model) {
     model.result("pg11").feature("arws1").set("expr", new String[]{"tcd.Isx", "tcd.Isy"});
     model.result("pg12").create("arws1", "ArrowSurface");
     model.result("pg12").feature("arws1").set("expr", new String[]{"tcd.Isx", "tcd.Isy"});
@@ -2390,11 +2453,6 @@ public class SofTer {
     model.result("pg28").feature("glob1").set("expr", new String[]{"c_in"});
     model.result("pg29").set("data", "dset8");
     model.result("pg29").create("glob1", "Global");
-
-    return model;
-  }
-
-  public static Model run7(Model model) {
     model.result("pg29").feature("glob1").set("expr", new String[]{"cumRem", "cumCh"});
     model.result("pg47").set("data", "dset8");
     model.result("pg47").create("glob1", "Global");
@@ -2732,9 +2790,8 @@ public class SofTer {
 
     model.sol("sol8").feature("st1").label("Compile Equations: Time Dependent");
     model.sol("sol8").feature("v1").label("Dependent Variables 1.1");
-    model.sol("sol8").feature("v1").set("resscalemethod", "manual");
     model.sol("sol8").feature("v1")
-         .set("clist", new String[]{"range(tStart,50,0) range(0,1,50) range(55,15,tMax)", "14.995000000000001[s]"});
+         .set("clist", new String[]{"{range(tStart, 50[s], 0[s]), range(0, 1, 50)[s], range(55[s], 15[s], tMax)}", "14.995000000000001[s]"});
     model.sol("sol8").feature("v1").feature("comp2_phil").set("scalemethod", "manual");
     model.sol("sol8").feature("v1").feature("comp2_phil").set("scaleval", 1);
     model.sol("sol8").feature("v1").feature("comp2_phis").set("scalemethod", "manual");
@@ -2749,44 +2806,57 @@ public class SofTer {
     model.sol("sol8").feature("t1").feature("fc1").label("Fully Coupled 1.1");
     model.sol("sol8").feature("t1").feature("fc1").set("linsolver", "d1");
     model.sol("sol8").feature("t1").feature("fc1").set("dtech", "auto");
-    model.sol("sol8").feature("t1").feature("d1").label("Direct 1.1");
+    model.sol("sol8").feature("t1").feature("d1").label("Direct (Merged)");
     model.sol("sol8").feature("t1").feature("i1").label("Algebraic Multigrid (tcd2)");
+    model.sol("sol8").feature("t1").feature("i1").set("maxlinit", 1000);
     model.sol("sol8").feature("t1").feature("i1").feature("ilDef").label("Incomplete LU 1");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").label("Multigrid 1.1");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").set("prefun", "saamg");
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").set("maxcoarsedof", 50000);
+
+    return model;
+  }
+
+  public static Model run8(Model model) {
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").set("saamgcompwise", true);
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").set("compactaggregation", true);
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("pr").label("Presmoother 1");
-    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("pr").feature("soDef").label("SOR 2");
-    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("pr").feature("so1").label("SOR 1.1");
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("pr").feature("soDef").label("SOR 1");
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("pr").feature("sl1").label("SOR Line 1.1");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("po").label("Postsmoother 1");
-    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("po").feature("soDef").label("SOR 2");
-    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("po").feature("so1").label("SOR 1.1");
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("po").feature("soDef").label("SOR 1");
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("po").feature("sl1").label("SOR Line 1.1");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("cs").label("Coarse Solver 1");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("cs").feature("dDef").label("Direct 2");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("cs").feature("d1").label("Direct 1.1");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("cs").feature("d1")
          .set("linsolver", "pardiso");
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("cs").feature("d1")
+         .set("pivotperturb", 1.0E-13);
     model.sol("sol8").feature("t1").feature("i2").label("Geometric Multigrid (tcd2)");
+    model.sol("sol8").feature("t1").feature("i2").set("maxlinit", 1000);
     model.sol("sol8").feature("t1").feature("i2").feature("ilDef").label("Incomplete LU 1");
     model.sol("sol8").feature("t1").feature("i2").feature("mg1").label("Multigrid 1.1");
     model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("pr").label("Presmoother 1");
-    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("pr").feature("soDef").label("SOR 2");
-    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("pr").feature("so1").label("SOR 1.1");
+    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("pr").feature("soDef").label("SOR 1");
+    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("pr").feature("sl1").label("SOR Line 1.1");
     model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("po").label("Postsmoother 1");
-    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("po").feature("soDef").label("SOR 2");
-    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("po").feature("so1").label("SOR 1.1");
+    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("po").feature("soDef").label("SOR 1");
+    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("po").feature("sl1").label("SOR Line 1.1");
     model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("cs").label("Coarse Solver 1");
     model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("cs").feature("dDef").label("Direct 2");
     model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("cs").feature("d1").label("Direct 1.1");
     model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("cs").feature("d1")
          .set("linsolver", "pardiso");
+    model.sol("sol8").feature("t1").feature("i2").feature("mg1").feature("cs").feature("d1")
+         .set("pivotperturb", 1.0E-13);
 
     model.study("std2").runNoGen();
 
     model.sol("sol11").feature("st1").label("Compile Equations: Time Dependent");
     model.sol("sol11").feature("v1").label("Dependent Variables 1.1");
-    model.sol("sol11").feature("v1").set("resscalemethod", "manual");
     model.sol("sol11").feature("v1")
-         .set("clist", new String[]{"range(tStart,50,0) range(0,1,50) range(55,15,tMax)", "14.995000000000001[s]"});
+         .set("clist", new String[]{"{range(tStart, 50[s], 0[s]), range(0, 1, 50)[s], range(55[s], 15[s], tMax)}", "14.995000000000001[s]"});
     model.sol("sol11").feature("v1").feature("comp3_phil").set("scalemethod", "manual");
     model.sol("sol11").feature("v1").feature("comp3_phil").set("scaleval", 1);
     model.sol("sol11").feature("v1").feature("comp3_phis").set("scalemethod", "manual");
@@ -2801,41 +2871,45 @@ public class SofTer {
     model.sol("sol11").feature("t1").feature("fc1").label("Fully Coupled 1.1");
     model.sol("sol11").feature("t1").feature("fc1").set("linsolver", "d1");
     model.sol("sol11").feature("t1").feature("fc1").set("dtech", "auto");
-    model.sol("sol11").feature("t1").feature("d1").label("Direct 1.1");
+    model.sol("sol11").feature("t1").feature("d1").label("Direct (Merged)");
     model.sol("sol11").feature("t1").feature("i1").label("Algebraic Multigrid (tcd3)");
+    model.sol("sol11").feature("t1").feature("i1").set("maxlinit", 1000);
     model.sol("sol11").feature("t1").feature("i1").feature("ilDef").label("Incomplete LU 1");
     model.sol("sol11").feature("t1").feature("i1").feature("mg1").label("Multigrid 1.1");
     model.sol("sol11").feature("t1").feature("i1").feature("mg1").set("prefun", "saamg");
+    model.sol("sol11").feature("t1").feature("i1").feature("mg1").set("maxcoarsedof", 50000);
+    model.sol("sol11").feature("t1").feature("i1").feature("mg1").set("saamgcompwise", true);
+    model.sol("sol11").feature("t1").feature("i1").feature("mg1").set("compactaggregation", true);
     model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("pr").label("Presmoother 1");
-    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("pr").feature("soDef").label("SOR 2");
-    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("pr").feature("so1").label("SOR 1.1");
-
-    return model;
-  }
-
-  public static Model run8(Model model) {
+    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("pr").feature("soDef").label("SOR 1");
+    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("pr").feature("sl1").label("SOR Line 1.1");
     model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("po").label("Postsmoother 1");
-    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("po").feature("soDef").label("SOR 2");
-    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("po").feature("so1").label("SOR 1.1");
+    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("po").feature("soDef").label("SOR 1");
+    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("po").feature("sl1").label("SOR Line 1.1");
     model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("cs").label("Coarse Solver 1");
     model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("cs").feature("dDef").label("Direct 2");
     model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("cs").feature("d1").label("Direct 1.1");
     model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("cs").feature("d1")
          .set("linsolver", "pardiso");
+    model.sol("sol11").feature("t1").feature("i1").feature("mg1").feature("cs").feature("d1")
+         .set("pivotperturb", 1.0E-13);
     model.sol("sol11").feature("t1").feature("i2").label("Geometric Multigrid (tcd3)");
+    model.sol("sol11").feature("t1").feature("i2").set("maxlinit", 1000);
     model.sol("sol11").feature("t1").feature("i2").feature("ilDef").label("Incomplete LU 1");
     model.sol("sol11").feature("t1").feature("i2").feature("mg1").label("Multigrid 1.1");
     model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("pr").label("Presmoother 1");
-    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("pr").feature("soDef").label("SOR 2");
-    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("pr").feature("so1").label("SOR 1.1");
+    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("pr").feature("soDef").label("SOR 1");
+    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("pr").feature("sl1").label("SOR Line 1.1");
     model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("po").label("Postsmoother 1");
-    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("po").feature("soDef").label("SOR 2");
-    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("po").feature("so1").label("SOR 1.1");
+    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("po").feature("soDef").label("SOR 1");
+    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("po").feature("sl1").label("SOR Line 1.1");
     model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("cs").label("Coarse Solver 1");
     model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("cs").feature("dDef").label("Direct 2");
     model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("cs").feature("d1").label("Direct 1.1");
     model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("cs").feature("d1")
          .set("linsolver", "pardiso");
+    model.sol("sol11").feature("t1").feature("i2").feature("mg1").feature("cs").feature("d1")
+         .set("pivotperturb", 1.0E-13);
 
     model.study("std3").runNoGen();
 
@@ -2891,37 +2965,56 @@ public class SofTer {
     model.result().numerical("gev3").set("unit", new String[]{"1", "C/kg"});
     model.result().numerical("gev3").set("descr", new String[]{"State variable cumRem", "State variable cumCh"});
     model.result().numerical("pev1").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev1").set("looplevel", new int[]{1});
     model.result().numerical("pev2").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev2").set("looplevel", new int[]{1});
     model.result().numerical("gev4").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("gev4").set("looplevel", new int[]{1});
     model.result().numerical("pev3").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev3").set("looplevel", new int[]{1});
     model.result().numerical("pev4").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev4").set("looplevel", new int[]{1});
     model.result().numerical("gev5").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("gev5").set("looplevel", new int[]{1});
     model.result().numerical("pev5").label("State of Charge [enable with intercalation]");
     model.result().numerical("pev5").set("data", "avh3");
+    model.result().numerical("pev5").set("solrepresentation", "solutioninfo");
     model.result().numerical("pev5").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev5").set("looplevel", new int[]{1});
     model.result().numerical("pev5").set("table", "tbl1");
     model.result().numerical("pev5").set("expr", new String[]{"cads_surf/cads_max"});
     model.result().numerical("pev5").set("unit", new String[]{""});
     model.result().numerical("pev6").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev6").set("looplevel", new int[]{1});
     model.result().numerical("gev6").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("gev6").set("looplevel", new int[]{1});
     model.result().numerical("pev7").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev7").set("looplevel", new int[]{1});
     model.result().numerical("pev8").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev8").set("looplevel", new int[]{1});
     model.result().numerical("pev9").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev9").set("looplevel", new int[]{1});
     model.result().numerical("pev10").label("State of Charge [enable with intercalation] ");
     model.result().numerical("pev10").set("data", "avh7");
+    model.result().numerical("pev10").set("solrepresentation", "solutioninfo");
     model.result().numerical("pev10").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev10").set("looplevel", new int[]{1});
     model.result().numerical("pev10").set("table", "tbl1");
     model.result().numerical("pev10").set("expr", new String[]{"soc"});
     model.result().numerical("pev10").set("unit", new String[]{""});
     model.result().numerical("pev11").label("State of Charge K [enable with intercalation]  ");
     model.result().numerical("pev11").set("data", "avh8");
+    model.result().numerical("pev11").set("solrepresentation", "solutioninfo");
     model.result().numerical("pev11").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev11").set("looplevel", new int[]{1});
     model.result().numerical("pev11").set("table", "tbl1");
     model.result().numerical("pev11").set("expr", new String[]{"soc_average_K"});
     model.result().numerical("pev11").set("unit", new String[]{""});
     model.result().numerical("pev12").label("State of Charge Ca [enable with intercalation]   ");
     model.result().numerical("pev12").set("data", "avh9");
+    model.result().numerical("pev12").set("solrepresentation", "solutioninfo");
     model.result().numerical("pev12").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev12").set("looplevel", new int[]{1});
     model.result().numerical("pev12").set("table", "tbl1");
     model.result().numerical("pev12").set("expr", new String[]{"soc_average_Ca"});
     model.result().numerical("pev12").set("unit", new String[]{""});
@@ -2953,33 +3046,44 @@ public class SofTer {
          .set("descr", new String[]{"State variable cumRem_K", "State variable cumRem_Ca"});
     model.result().numerical("pev13").label("effluent_K_ft");
     model.result().numerical("pev13").set("data", "avh10");
+    model.result().numerical("pev13").set("solrepresentation", "solutioninfo");
     model.result().numerical("pev13").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev13").set("looplevel", new int[]{1});
     model.result().numerical("pev13").set("table", "tbl1");
     model.result().numerical("pev13").set("expr", new String[]{"cK"});
     model.result().numerical("pev13").set("unit", new String[]{"mol/m^3"});
     model.result().numerical("pev14").label("effluent_Ca_ft ");
     model.result().numerical("pev14").set("data", "avh11");
+    model.result().numerical("pev14").set("solrepresentation", "solutioninfo");
     model.result().numerical("pev14").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev14").set("looplevel", new int[]{1});
     model.result().numerical("pev14").set("table", "tbl1");
     model.result().numerical("pev14").set("expr", new String[]{"cCa"});
     model.result().numerical("pev14").set("unit", new String[]{"mol/m^3"});
     model.result().numerical("pev15").label("effluent_Cl_ft  ");
     model.result().numerical("pev15").set("data", "avh12");
+    model.result().numerical("pev15").set("solrepresentation", "solutioninfo");
     model.result().numerical("pev15").set("looplevelinput", new String[]{"manual"});
+    model.result().numerical("pev15").set("looplevel", new int[]{1});
     model.result().numerical("pev15").set("table", "tbl1");
     model.result().numerical("pev15").set("expr", new String[]{"cCl"});
     model.result().numerical("pev15").set("unit", new String[]{"mol/m^3"});
     model.result().numerical("pev16").label("State of charge [enable with intercalation]");
     model.result().numerical("pev16").set("data", "avh13");
+    model.result().numerical("pev16").set("solrepresentation", "solutioninfo");
+    model.result().numerical("pev16").set("looplevelinput", new String[]{"all"});
     model.result().numerical("pev16").set("table", "tbl1");
     model.result().numerical("pev16").set("expr", new String[]{"cads_surf/cads_max"});
     model.result().numerical("pev16").set("unit", new String[]{""});
     model.result().numerical("pev17").label("effluent_ft-CDI [enable with ft-CDI]");
     model.result().numerical("pev17").set("data", "avh14");
+    model.result().numerical("pev17").set("solrepresentation", "solutioninfo");
+    model.result().numerical("pev17").set("looplevelinput", new String[]{"all"});
     model.result().numerical("pev17").set("table", "tbl1");
     model.result().numerical("pev17").set("expr", new String[]{"(cK+cCl)/2"});
     model.result().numerical("pev17").set("unit", new String[]{"mol/m^3"});
     model.result("pg6").label("Probe Plot Group 6");
+    model.result("pg6").set("solrepresentation", "solutioninfo");
     model.result("pg6").set("xlabel", "Time (s)");
     model.result("pg6").set("windowtitle", "Probe Plot 2");
     model.result("pg6").set("xlabelactive", false);
@@ -3039,14 +3143,13 @@ public class SofTer {
     model.result("pg13").feature("str1").set("pointtype", "arrow");
     model.result("pg13").feature("str1").set("arrowcount", 9);
     model.result("pg13").feature("str1").set("arrowlength", "logarithmic");
-    model.result("pg13").feature("str1").set("arrowscale", 0.40250904493779177);
+    model.result("pg13").feature("str1").set("arrowscale", 0.4028581502725925);
     model.result("pg13").feature("str1").set("color", "gray");
     model.result("pg13").feature("str1").set("recover", "pprint");
     model.result("pg13").feature("str1").set("arrowcountactive", false);
     model.result("pg13").feature("str1").set("arrowscaleactive", false);
     model.result("pg13").feature("str1").set("resolution", "normal");
     model.result("pg14").label("Study 1: Concentration, Cl (tcd)");
-    model.result("pg14").set("looplevel", new int[]{138});
     model.result("pg14").set("titletype", "custom");
     model.result("pg14").set("prefixintitle", "Species Cl:");
     model.result("pg14").feature("surf1").set("descr", "Concentration");
@@ -3124,7 +3227,6 @@ public class SofTer {
     model.result("pg22").set("xlabelactive", false);
     model.result("pg22").set("ylabelactive", false);
     model.result("pg22").feature("lngr1").label("Species K");
-    model.result("pg22").feature("lngr1").set("descr", "Concentration");
     model.result("pg22").feature("lngr1").set("xdataexpr", "x");
     model.result("pg22").feature("lngr1").set("xdataunit", "m");
     model.result("pg22").feature("lngr1").set("xdatadescr", "Spatial coordinates, x component");
@@ -3133,7 +3235,6 @@ public class SofTer {
     model.result("pg22").feature("lngr1").set("legendprefix", "K ");
     model.result("pg22").feature("lngr1").set("resolution", "normal");
     model.result("pg22").feature("lngr2").label("Species Cl");
-    model.result("pg22").feature("lngr2").set("descr", "Concentration");
     model.result("pg22").feature("lngr2").set("xdataexpr", "x");
     model.result("pg22").feature("lngr2").set("xdataunit", "m");
     model.result("pg22").feature("lngr2").set("xdatadescr", "Spatial coordinates, x component");
@@ -3142,6 +3243,13 @@ public class SofTer {
     model.result("pg22").feature("lngr2").set("legendprefix", "Cl ");
     model.result("pg22").feature("lngr2").set("resolution", "normal");
     model.result("pg23").label("Study 2: Concentration, K (tcd2)");
+
+    return model;
+  }
+
+  public static Model run9(Model model) {
+    model.result("pg23").set("looplevelinput", new String[]{"manual"});
+    model.result("pg23").set("looplevel", new int[]{16});
     model.result("pg23").set("titletype", "custom");
     model.result("pg23").set("prefixintitle", "Species K:");
     model.result("pg23").set("typeintitle", false);
@@ -3149,7 +3257,6 @@ public class SofTer {
     model.result("pg23").set("ylabel", "Concentration (mol/m<sup>3</sup>)");
     model.result("pg23").set("xlabelactive", false);
     model.result("pg23").set("ylabelactive", false);
-    model.result("pg23").feature("lngr1").set("descr", "Concentration");
     model.result("pg23").feature("lngr1").set("xdataexpr", "x");
     model.result("pg23").feature("lngr1").set("xdataunit", "m");
     model.result("pg23").feature("lngr1").set("xdatadescr", "Spatial coordinates, x component");
@@ -3162,7 +3269,6 @@ public class SofTer {
     model.result("pg24").set("ylabel", "Concentration (mol/m<sup>3</sup>)");
     model.result("pg24").set("xlabelactive", false);
     model.result("pg24").set("ylabelactive", false);
-    model.result("pg24").feature("lngr1").set("descr", "Concentration");
     model.result("pg24").feature("lngr1").set("xdataexpr", "x");
     model.result("pg24").feature("lngr1").set("xdataunit", "m");
     model.result("pg24").feature("lngr1").set("xdatadescr", "Spatial coordinates, x component");
@@ -3190,7 +3296,7 @@ public class SofTer {
     model.result("pg27").set("xlabelactive", false);
     model.result("pg27").feature("glob1").set("descr", new String[]{"State variable V", "State variable Vext"});
     model.result("pg28").label("Study 2: Inlet/batch Concentration");
-    model.result("pg28").set("xlabel", "Time (s)");
+    model.result("pg28").set("xlabel", "Time");
     model.result("pg28").set("ylabel", "State variable c_in (mol/m<sup>3</sup>)");
     model.result("pg28").set("xlabelactive", false);
     model.result("pg28").set("ylabelactive", false);
@@ -3203,7 +3309,7 @@ public class SofTer {
     model.result("pg29").feature("glob1")
          .set("descr", new String[]{"State variable cumRem", "State variable cumCh"});
     model.result("pg47").label("Study 2: State of Charge");
-    model.result("pg47").set("xlabel", "Time (s)");
+    model.result("pg47").set("xlabel", "Time");
     model.result("pg47").set("ylabel", "State of charge [enable with intercalation]");
     model.result("pg47").set("showlegends", false);
     model.result("pg47").set("xlabelactive", false);
@@ -3215,7 +3321,7 @@ public class SofTer {
     model.result("pg42").set("xlabelactive", false);
     model.result("pg42").feature("glob1").set("descr", new String[]{"effluent K", "effluent Ca", "effluent Cl"});
     model.result("pg46").label("Study 3: Outlet Cations");
-    model.result("pg46").set("xlabel", "Time (s)");
+    model.result("pg46").set("xlabel", "Time");
     model.result("pg46").set("axislimits", true);
     model.result("pg46").set("xmin", -31.19154304606952);
     model.result("pg46").set("xmax", 1226.1915430460695);
@@ -3256,21 +3362,14 @@ public class SofTer {
     model.result("pg32").set("xlabelactive", false);
     model.result("pg32").set("ylabelactive", false);
     model.result("pg32").feature("lngr1").label("Species K");
-    model.result("pg32").feature("lngr1").set("descr", "Concentration");
     model.result("pg32").feature("lngr1").set("xdataexpr", "x");
     model.result("pg32").feature("lngr1").set("xdataunit", "m");
     model.result("pg32").feature("lngr1").set("xdatadescr", "Spatial coordinates, x component");
-
-    return model;
-  }
-
-  public static Model run9(Model model) {
     model.result("pg32").feature("lngr1").set("legend", true);
     model.result("pg32").feature("lngr1").set("autosolution", false);
     model.result("pg32").feature("lngr1").set("legendprefix", "K ");
     model.result("pg32").feature("lngr1").set("resolution", "normal");
     model.result("pg32").feature("lngr2").label("Species Cl");
-    model.result("pg32").feature("lngr2").set("descr", "Concentration");
     model.result("pg32").feature("lngr2").set("xdataexpr", "x");
     model.result("pg32").feature("lngr2").set("xdataunit", "m");
     model.result("pg32").feature("lngr2").set("xdatadescr", "Spatial coordinates, x component");
@@ -3279,7 +3378,6 @@ public class SofTer {
     model.result("pg32").feature("lngr2").set("legendprefix", "Cl ");
     model.result("pg32").feature("lngr2").set("resolution", "normal");
     model.result("pg32").feature("lngr3").label("Species Ca");
-    model.result("pg32").feature("lngr3").set("descr", "Concentration");
     model.result("pg32").feature("lngr3").set("xdataexpr", "x");
     model.result("pg32").feature("lngr3").set("xdataunit", "m");
     model.result("pg32").feature("lngr3").set("xdatadescr", "Spatial coordinates, x component");
@@ -3297,7 +3395,6 @@ public class SofTer {
     model.result("pg33").set("ylabel", "Concentration (mol/m<sup>3</sup>)");
     model.result("pg33").set("xlabelactive", false);
     model.result("pg33").set("ylabelactive", false);
-    model.result("pg33").feature("lngr1").set("descr", "Concentration");
     model.result("pg33").feature("lngr1").set("xdataexpr", "x");
     model.result("pg33").feature("lngr1").set("xdataunit", "m");
     model.result("pg33").feature("lngr1").set("xdatadescr", "Spatial coordinates, x component");
@@ -3312,7 +3409,6 @@ public class SofTer {
     model.result("pg34").set("ylabel", "Concentration (mol/m<sup>3</sup>)");
     model.result("pg34").set("xlabelactive", false);
     model.result("pg34").set("ylabelactive", false);
-    model.result("pg34").feature("lngr1").set("descr", "Concentration");
     model.result("pg34").feature("lngr1").set("xdataexpr", "x");
     model.result("pg34").feature("lngr1").set("xdataunit", "m");
     model.result("pg34").feature("lngr1").set("xdatadescr", "Spatial coordinates, x component");
@@ -3327,7 +3423,6 @@ public class SofTer {
     model.result("pg35").set("ylabel", "Concentration (mol/m<sup>3</sup>)");
     model.result("pg35").set("xlabelactive", false);
     model.result("pg35").set("ylabelactive", false);
-    model.result("pg35").feature("lngr1").set("descr", "Concentration");
     model.result("pg35").feature("lngr1").set("xdataexpr", "x");
     model.result("pg35").feature("lngr1").set("xdataunit", "m");
     model.result("pg35").feature("lngr1").set("xdatadescr", "Spatial coordinates, x component");
@@ -3381,36 +3476,55 @@ public class SofTer {
     model.result("pg41").set("ylabelactive", false);
     model.result("pg41").feature("glob1").set("descr", new String[]{"Variable, 2 component"});
     model.result().export("data1").set("data", "dset12");
+    model.result().export("data1").set("solrepresentation", "solutioninfo");
+    model.result().export("data1").set("looplevelinput", new String[]{"all"});
     model.result().export("data1").set("expr", new String[]{"t", "c_out_Cl", "c_out_K", "c_out_Ca"});
     model.result().export("data1").set("unit", new String[]{"s", "mol/m^3", "mol/m^3", "mol/m^3"});
     model.result().export("data1").set("descr", new String[]{"Time", "effluent Cl", "effluent K", "effluent Ca"});
+    model.result().export("data1")
+         .set("filename", "C:\\Users\\nords\\OneDrive\\Dokument\\Doctorate\\Papers\\preliminaray\\software X tert\\multi\\sim_multi_2.txt");
     model.result().export("data1").set("sdim", "global");
     model.result().export("data2").set("data", "dset12");
+    model.result().export("data2").set("solrepresentation", "solutioninfo");
     model.result().export("data2").set("looplevelinput", new String[]{"manual"});
     model.result().export("data2").set("looplevel", new int[]{1});
     model.result().export("data2").set("expr", new String[]{"t", "comp3.current"});
     model.result().export("data2").set("unit", new String[]{"s", "A"});
     model.result().export("data2").set("descr", new String[]{"Time", "total current"});
+    model.result().export("data2")
+         .set("filename", "C:\\Users\\nords\\OneDrive\\Dokument\\Doctorate\\Papers\\preliminaray\\software X tert\\multi\\sim_multi_cur.txt");
     model.result().export("data2").set("sdim", "global");
     model.result().export("data3").set("data", "dset9");
+    model.result().export("data3").set("solrepresentation", "solutioninfo");
+    model.result().export("data3").set("looplevelinput", new String[]{"all"});
     model.result().export("data3").set("expr", new String[]{"t", "comp2.cumCh", "comp2.cumRem"});
     model.result().export("data3").set("unit", new String[]{"s", "C/g", "mg/g"});
     model.result().export("data3")
          .set("descr", new String[]{"Time", "State variable cumCh", "State variable cumRem"});
+    model.result().export("data3")
+         .set("filename", "C:\\Users\\nords\\OneDrive\\Dokument\\Doctorate\\Papers\\preliminaray\\software X tert\\basic\\cum_sim_04V.txt");
     model.result().export("data3").set("sdim", "global");
     model.result().export("data3").set("smooth", "internal");
     model.result().export("data4").set("data", "dset9");
+    model.result().export("data4").set("solrepresentation", "solutioninfo");
+    model.result().export("data4").set("looplevelinput", new String[]{"all"});
     model.result().export("data4").set("expr", new String[]{"t", "comp2.c_in", "comp2.c_out"});
     model.result().export("data4").set("unit", new String[]{"s", "mol/m^3", "mol/m^3"});
     model.result().export("data4")
          .set("descr", new String[]{"Time", "State variable c_in", "effluent concentration"});
+    model.result().export("data4")
+         .set("filename", "C:\\Users\\nords\\OneDrive\\Dokument\\Doctorate\\Papers\\preliminaray\\software X tert\\basic_extra\\pre_sim.txt");
     model.result().export("data4").set("sdim", "global");
     model.result().export("data4").set("smooth", "internal");
     model.result().export("data5").set("data", "dset9");
+    model.result().export("data5").set("solrepresentation", "solutioninfo");
+    model.result().export("data5").set("looplevelinput", new String[]{"all"});
     model.result().export("data5").set("expr", new String[]{"t", "comp2.Vext", "comp2.c_out"});
     model.result().export("data5").set("unit", new String[]{"s", "V", "mol/m^3"});
     model.result().export("data5")
          .set("descr", new String[]{"Time", "State variable Vext", "effluent concentration"});
+    model.result().export("data5")
+         .set("filename", "C:\\Users\\nords\\OneDrive\\Dokument\\Doctorate\\Papers\\preliminaray\\software X tert\\basic_extra\\cc-imp_sim.txt");
     model.result().export("data5").set("sdim", "global");
     model.result().export("data5").set("smooth", "internal");
 

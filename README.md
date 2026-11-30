@@ -4,6 +4,8 @@
 
 SofTer is a single COMSOL model that simulates a wide range of CDI processes in one framework: flow-by and flow-through CDI, membrane CDI (MCDI), flow-electrode CDI (FCDI), intercalation electrodes, and multi-ion solutions, with constant-voltage (CV) or constant-current (CC) charging in continuous or batch flow. Every ionic species is resolved individually through a tertiary current distribution (Nernst–Planck transport with porous electrodes), and the model includes numerical stabilization so that otherwise unstable cases (ion starvation, near-full intercalation, multi-ion adsorption balance) still run.
 
+> **Update 2026-11-30:** the model file was replaced. The first upload (2026-11-27) did not run in COMSOL 6.3. If you downloaded it before 30 November 2026, please download it again. See [CHANGELOG.md](CHANGELOG.md).
+
 The theory, benchmarks, and case studies are described in the accompanying paper:
 
 > J. Nordstrand, *SofTer: Theory, software, and video tutorial for simulating capacitive deionization with tertiary current distributions*, Desalination 566 (2023) 116899. https://doi.org/10.1016/j.desal.2023.116899 (open access)
@@ -18,7 +20,7 @@ A video tutorial is deposited with the original release on Mendeley Data: https:
 | `model/SofTer.java` | The same model exported as COMSOL Java code. Readable without a COMSOL licence, and shows every geometry, physics, mesh and solver setting as text so changes can be tracked with git. |
 | `docs/configuration.md` | **How to switch between CDI variants**: which nodes to enable/disable for CC, batch flow, MCDI, FCDI, flow-through, intercalation, multi-ion. |
 | `docs/parameters.md` | All model parameters with default values, grouped as in the model. |
-| `CHANGELOG.md` | Changes relative to the original 2023 release, including a bug fix for multi-ion FCDI. |
+| `CHANGELOG.md` | Changes relative to the original 2023 release: COMSOL 6.3 compatibility of the electrode reactions, and bug fixes (multi-ion FCDI, intercalation, anode reaction). |
 
 ## Requirements
 
