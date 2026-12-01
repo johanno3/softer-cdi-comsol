@@ -30,9 +30,14 @@ Parameters, group *Batch flow*: `batchVol` (reservoir volume).
 
 By default, desalination and regeneration switch at fixed times (`tSwitch`). To switch when the cell voltage reaches a limit (typical for CC operation), go to **Events Switching**:
 - Enable **Indicator States [enable with implicit]**.
-- Enable the **Implicit Event** threshold nodes (upper and lower), e.g. **Implicit Threshold Lower [enable with implicit]**.
+- Enable both **Implicit Event** threshold nodes: **Implicit Threshold Upper [enable with implicit]** and **Implicit Threshold Lower [enable with implicit]**.
+- **Disable Explicit Event 1 and Explicit Event 2** (the time-based switching at `t = 0, tPer, …` and `tSwitch, tSwitch + tPer, …`). If they stay enabled, the time-based switch still fires at `tSwitch` and can cut a voltage-controlled half-cycle short.
+
+The run length is then set by `tMax` (default `tPer − 2 s` = `2·tSwitch − 2 s`); set `tMax` directly to simulate longer or shorter.
 
 Parameters, group *Constant Current (CC)*: `Vupper`, `Vlower`.
+
+Multi-ion component: Explicit Event 2 also stores the separation factor `sep` at the end of each charging step. With voltage switching this is not updated yet; the corresponding place would be **Implicit Threshold Upper** (which, like Explicit Event 2, sets `ON = 0`).
 
 ## Membrane CDI (MCDI)
 
