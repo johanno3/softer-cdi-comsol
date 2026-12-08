@@ -49,6 +49,10 @@ A video tutorial is deposited with the original release on Mendeley Data: https:
    Then set the structural, operational and material groups to match your device.
 5. To switch to another CDI variant, follow `docs/configuration.md`.
 
+## Run SofTer from a config file or a Claude chat
+
+[softer-agent](https://github.com/johanno3/softer-agent) is a companion Python tool that runs this model from a short config file, or from a plain-language request in the Claude desktop app, instead of switching nodes by hand. It checks the settings before COMSOL starts, warns about operating conditions that cannot be sustained (e.g. constant current above the limiting current), and writes the key results and plots. It uses your local COMSOL installation and licence.
+
 ## How the model is organized
 
 Each component contains the same set of interfaces:
