@@ -1,19 +1,19 @@
 /*
- * SofTer.java
+ * SofTer_update.java
  */
 
 import com.comsol.model.*;
 import com.comsol.model.util.*;
 
-/** Model exported on Nov 30 2026, 11:59 by COMSOL 6.3.0.420. */
-public class SofTer {
+/** Model exported on Dec 8 2026, 21:24 by COMSOL 6.3.0.420. */
+public class SofTer_update {
 
   public static Model run() {
     Model model = ModelUtil.create("Model");
 
     model.modelPath("C:\\Users\\nords\\Documents\\SofTer");
 
-    model.label("SofTer_fix.mph");
+    model.label("SofTer.mph");
 
     model.param().group().create("par2");
     model.param("par2").set("C", "20.01 [F/g]*mass", "Capacitance");
@@ -31,6 +31,8 @@ public class SofTer {
     model.param().set("te", "0.65[mm]");
     model.param().set("ts", "0.8[mm]");
     model.param().set("Lp", "L/10");
+    model.param().set("kappa_e", "8.9e-12[m^2]", "electrode hydraulic permeability (2D flow)");
+    model.param().set("mu_w", "1e-3[Pa*s]", "water viscosity (2D flow; creeping flow, no effect on u)");
     model.param().group().create("par5");
     model.param("par5").set("sigma_ACC", "106 [S/m]", "Rc is main resistance");
     model.param("par5").set("mass", "1.42[g]", "Used in normalization only");
@@ -82,12 +84,13 @@ public class SofTer {
     model.param("par11").set("g", "150[mV]", "intercalation");
     model.param("par11").set("Rint", "0.2[ohm]");
     model.param().group().create("par12");
-    model.param("par12").set("iCC_0", "2*C*Vext_0/tSwitch", "CC");
+    model.param("par12").set("iCC_0", "C*Vext_0/tSwitch", "CC");
     model.param("par12").set("isCCdisch", "1", "discharge CC instead of 0 V");
     model.param("par12").set("Vupper", "Vext_0", "For implicit event");
     model.param("par12").set("Vlower", "-0[V]", "For implicit event");
     model.param().group().create("par13");
     model.param("par13").set("Lmem", "1 [um]", "membrane thickness");
+    model.param("par13").set("P_Ca_mem", "D_Ca/Lmem", "Ca permeance of the cathode membrane");
     model.param().group().create("par14");
     model.param("par14").set("batchVol", "20e-3[L]", "batch volume");
     model.param().group().create("par15");
@@ -393,14 +396,6 @@ public class SofTer {
     model.component("comp2").material("mat10").propertyGroup()
          .create("ElectrodePotential", "ElectrodePotential", "Equilibrium potential");
 
-    model.component("comp1").physics().create("br", "Brinkman", "geom1");
-    model.component("comp1").physics("br").create("porous1", "PorousMedium", 2);
-    model.component("comp1").physics("br").create("inl1", "InletBoundary", 1);
-    model.component("comp1").physics("br").feature("inl1").selection().set(1, 6);
-    model.component("comp1").physics("br").create("out1", "OutletBoundary", 1);
-    model.component("comp1").physics("br").feature("out1").selection().set(12, 16);
-    model.component("comp1").physics("br").create("fp1", "FluidProperties", 2);
-    model.component("comp1").physics("br").feature("fp1").selection().set(1, 3, 5);
     model.component("comp1").physics().create("tcd", "TertiaryCurrentDistributionNernstPlanck", "geom1");
     model.component("comp1").physics("tcd").field("concentration").field("cK");
     model.component("comp1").physics("tcd").field("concentration").component(new String[]{"cK", "cCl"});
@@ -470,14 +465,15 @@ public class SofTer {
     model.component("comp1").physics("ev").create("expl2", "ExplicitEvent", -1);
     model.component("comp1").physics("ev").create("impl1", "ImplicitEvent", -1);
     model.component("comp1").physics("ev").create("impl2", "ImplicitEvent", -1);
+    model.component("comp1").physics("ev").create("is1", "IndicatorStates", -1);
+    model.component("comp1").physics().create("dode", "DomainODE", "geom1");
+    model.component("comp1").physics("dode").field("dimensionless").field("u2");
+    model.component("comp1").physics("dode").field("dimensionless").component(new String[]{"cads_K", "cads_Cl"});
 
     return model;
   }
 
   public static Model run2(Model model) {
-    model.component("comp1").physics("ev").create("is1", "IndicatorStates", -1);
-    model.component("comp1").physics().create("dode", "DomainODE", "geom1");
-    model.component("comp1").physics("dode").field("dimensionless").component(new String[]{"cads_K", "cads_Cl"});
     model.component("comp1").physics("dode").prop("Units").set("DependentVariableQuantity", "none");
     model.component("comp1").physics("dode").prop("Units").set("CustomDependentVariableUnit", "mM");
     model.component("comp1").physics("dode").selection().set(2, 4);
@@ -642,6 +638,8 @@ public class SofTer {
     model.component("comp3").physics("tcd3").feature("in1").selection().set(1);
     model.component("comp3").physics("tcd3").create("out1", "Outflow", 0);
     model.component("comp3").physics("tcd3").feature("out1").selection().set(4);
+    model.component("comp3").physics("tcd3").create("wkCa", "WeakContribution", 0);
+    model.component("comp3").physics("tcd3").feature("wkCa").selection().set(3);
     model.component("comp3").physics().create("dode5", "DomainODE", "geom4");
     model.component("comp3").physics("dode5").field("dimensionless").field("u5");
     model.component("comp3").physics("dode5").field("dimensionless")
@@ -694,8 +692,13 @@ public class SofTer {
     model.component("comp3").physics("ge8").feature("ge3").set("DependentVariableQuantity", "none");
     model.component("comp3").physics("ge8").feature("ge3").set("CustomDependentVariableUnit", "mg/g");
     model.component("comp3").physics("ge8").feature("ge3").set("fieldName", "ODE19");
-
-    model.component("comp1").multiphysics().create("rfd1", "ReactingFlowDS", 2);
+    model.component("comp1").physics().create("spf", "LaminarFlow", "geom1");
+    model.component("comp1").physics("spf").create("vf1", "VolumeForce", 2);
+    model.component("comp1").physics("spf").feature("vf1").selection().set(2, 4);
+    model.component("comp1").physics("spf").create("inl1", "InletBoundary", 1);
+    model.component("comp1").physics("spf").feature("inl1").selection().set(1);
+    model.component("comp1").physics("spf").create("out1", "OutletBoundary", 1);
+    model.component("comp1").physics("spf").feature("out1").selection().set(16);
 
     model.component("comp1").mesh("mesh1").create("size1", "Size");
     model.component("comp1").mesh("mesh1").create("cr1", "CornerRefinement");
@@ -841,13 +844,13 @@ public class SofTer {
     model.component("comp1").material("mat2").propertyGroup("def").func("SurfF").set("arg", "T");
     model.component("comp1").material("mat2").propertyGroup("def").func("SurfF")
          .set("pieces", new String[][]{{"274.0", "568.0", "0.07739832+2.071003E-4*T^1-1.23147E-6*T^2+2.344068E-9*T^3-3.033107E-12*T^4+1.758716E-15*T^5"}, {"568.0", "647.0", "-109.3735+0.9291756*T^1-0.003154159*T^2+5.351438E-6*T^3-4.539449E-9*T^4+1.540327E-12*T^5"}});
-    model.component("comp1").material("mat2").propertyGroup("def")
-         .set("thermalconductivity", new String[]{"k_liquid_2(T[1/K])[W/(m*K)]", "0", "0", "0", "k_liquid_2(T[1/K])[W/(m*K)]", "0", "0", "0", "k_liquid_2(T[1/K])[W/(m*K)]"});
 
     return model;
   }
 
   public static Model run3(Model model) {
+    model.component("comp1").material("mat2").propertyGroup("def")
+         .set("thermalconductivity", new String[]{"k_liquid_2(T[1/K])[W/(m*K)]", "0", "0", "0", "k_liquid_2(T[1/K])[W/(m*K)]", "0", "0", "0", "k_liquid_2(T[1/K])[W/(m*K)]"});
     model.component("comp1").material("mat2").propertyGroup("def")
          .set("thermalexpansioncoefficient", new String[]{"(alpha_liquid_2(T[1/K])[1/K]+(Tempref-293[K])*if(abs(T-Tempref)>1e-3,(alpha_liquid_2(T[1/K])[1/K]-alpha_liquid_2(Tempref[1/K])[1/K])/(T-Tempref),d(alpha_liquid_2(T[1/K])[1/K],T)))/(1+alpha_liquid_2(Tempref[1/K])[1/K]*(Tempref-293[K]))", "0", "0", "0", "(alpha_liquid_2(T[1/K])[1/K]+(Tempref-293[K])*if(abs(T-Tempref)>1e-3,(alpha_liquid_2(T[1/K])[1/K]-alpha_liquid_2(Tempref[1/K])[1/K])/(T-Tempref),d(alpha_liquid_2(T[1/K])[1/K],T)))/(1+alpha_liquid_2(Tempref[1/K])[1/K]*(Tempref-293[K]))", "0", "0", "0", "(alpha_liquid_2(T[1/K])[1/K]+(Tempref-293[K])*if(abs(T-Tempref)>1e-3,(alpha_liquid_2(T[1/K])[1/K]-alpha_liquid_2(Tempref[1/K])[1/K])/(T-Tempref),d(alpha_liquid_2(T[1/K])[1/K],T)))/(1+alpha_liquid_2(Tempref[1/K])[1/K]*(Tempref-293[K]))"});
     model.component("comp1").material("mat2").propertyGroup("def")
@@ -1091,33 +1094,6 @@ public class SofTer {
     model.component("comp2").material("mat10").propertyGroup("ElectrodePotential").set("Eeq", "0");
     model.component("comp2").material("mat10").propertyGroup("ElectrodePotential").addInput("concentration");
 
-    model.component("comp1").physics("br").prop("PhysicalModelProperty")
-         .set("PorousWallTreatment", "PorousResolvedWall");
-    model.component("comp1").physics("br").prop("TurbulenceModelProperty").set("Cs", 0.01);
-    model.component("comp1").physics("br").feature("fmp1").set("FluidMaterial", "mat2");
-    model.component("comp1").physics("br").feature("fmp1").set("epsilon_p", 0);
-    model.component("comp1").physics("br").feature("dcont1").set("pairDisconnect", true);
-    model.component("comp1").physics("br").feature("dcont1").set("continuityConditions", "velocityAndStress");
-    model.component("comp1").physics("br").feature("dcont1").label("Continuity");
-    model.component("comp1").physics("br").feature("inl1").set("U0in", "v0");
-    model.component("comp1").physics("br").feature("inl1").set("constraintType", "symmetricConstraint");
-    model.component("comp1").physics("br").feature("inl1").set("multipleInlets", false);
-    model.component("comp1").physics("br").feature("out1").set("constraintType", "symmetricConstraint");
-    model.component("comp1").physics("br").feature("out1").set("multipleInlets", false);
-    model.component("comp1").physics("br").feature("fp1").set("m_pow", 1);
-    model.component("comp1").physics("br").feature("fp1").set("mu_inf", 0);
-    model.component("comp1").physics("br").feature("fp1").set("n_car", 0);
-    model.component("comp1").physics("br").feature("fp1").set("lam_car", 0);
-    model.component("comp1").physics("br").feature("fp1").set("m_p", 0);
-    model.component("comp1").physics("br").feature("fp1").set("tau_y", 0);
-    model.component("comp1").physics("br").feature("fp1").set("mu_p", 0);
-    model.component("comp1").physics("br").feature("fp1").set("mu_init_app", "br.mu0");
-    model.component("comp1").physics("br").feature("fp1").set("m_pow_mat", "from_mat");
-    model.component("comp1").physics("br").feature("fp1").set("mu_inf_mat", "from_mat");
-    model.component("comp1").physics("br").feature("fp1").set("lam_car_mat", "from_mat");
-    model.component("comp1").physics("br").feature("fp1").set("n_car_mat", "from_mat");
-    model.component("comp1").physics("br").feature("fp1").set("tau_y_mat", "from_mat");
-    model.component("comp1").physics("br").feature("fp1").set("mu_p_mat", "from_mat");
     model.component("comp1").physics("tcd").prop("dz").set("dz", "W");
     model.component("comp1").physics("tcd").prop("SpeciesProperties").set("FromElectroneutrality", 2);
     model.component("comp1").physics("tcd").feature("sp1").set("z", new String[][]{{"zK"}, {"zCl"}});
@@ -1131,11 +1107,6 @@ public class SofTer {
     model.component("comp1").physics("tcd").feature("ice1")
          .set("D_cCl", new String[][]{{"D_Cl"}, {"0"}, {"0"}, {"0"}, {"D_Cl"}, {"0"}, {"0"}, {"0"}, {"D_Cl"}});
     model.component("comp1").physics("tcd").feature("init1").set("initc", new String[][]{{"c0"}, {"c0"}});
-
-    return model;
-  }
-
-  public static Model run4(Model model) {
     model.component("comp1").physics("tcd").feature("dcont1").set("pairDisconnect", true);
     model.component("comp1").physics("tcd").feature("dcont1").label("Continuity");
     model.component("comp1").physics("tcd").feature("pce1").set("u_src", "root.comp1.u");
@@ -1160,14 +1131,21 @@ public class SofTer {
          .set("i0", "1/R_L*1/a*1/(F_const/(R_const*295[K]))/vol");
     model.component("comp1").physics("tcd").feature("pce1").feature("per1")
          .set("ElectrodeKinetics", "LinButlerVolmer");
+
+    return model;
+  }
+
+  public static Model run4(Model model) {
     model.component("comp1").physics("tcd").feature("pce1").feature("per1").set("Av", "a");
     model.component("comp1").physics("tcd").feature("pce1").feature("per1").set("Viad", 0);
     model.component("comp1").physics("tcd").feature("pce1").feature("per1").active(false);
     model.component("comp1").physics("tcd").feature("pce1").feature("per1").label("Dummy Reaction");
     model.component("comp1").physics("tcd").feature("pce1").feature("per2").set("Vi0", new int[][]{{0}, {1}});
-    model.component("comp1").physics("tcd").feature("pce1").feature("per2").set("Eeq_mat", "userdef");
+    model.component("comp1").physics("tcd").feature("pce1").feature("per2").set("Eeq_ref", "pd + pm + Vpre_anode");
+    model.component("comp1").physics("tcd").feature("pce1").feature("per2").set("Eeq", "pd + pm + Vpre_anode");
     model.component("comp1").physics("tcd").feature("pce1").feature("per2")
-         .set("Eeq", "pd + pm + Vpre_anode + Vstab*step_int(0.1/2*cCl/c0)");
+         .set("cref", new String[][]{{"cK"}, {"cCl"}});
+    model.component("comp1").physics("tcd").feature("pce1").feature("per2").set("i0Type", "userdef");
     model.component("comp1").physics("tcd").feature("pce1").feature("per2")
          .set("i0", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
     model.component("comp1").physics("tcd").feature("pce1").feature("per2")
@@ -1177,9 +1155,11 @@ public class SofTer {
     model.component("comp1").physics("tcd").feature("pce1").feature("per2").label("Double Layer Reaction Anode");
     model.component("comp1").physics("tcd").feature("pce1").feature("per3").set("Vi0", new int[][]{{1}, {0}});
     model.component("comp1").physics("tcd").feature("pce1").feature("per3").set("nm", -1);
-    model.component("comp1").physics("tcd").feature("pce1").feature("per3").set("Eeq_mat", "userdef");
+    model.component("comp1").physics("tcd").feature("pce1").feature("per3").set("Eeq_ref", "pd + pm + Vpre_cathode");
+    model.component("comp1").physics("tcd").feature("pce1").feature("per3").set("Eeq", "pd + pm + Vpre_cathode");
     model.component("comp1").physics("tcd").feature("pce1").feature("per3")
-         .set("Eeq", "pd + pm + Vpre_cathode - Vstab*step_int(0.1/2*cK/c0)");
+         .set("cref", new String[][]{{"cK"}, {"cCl"}});
+    model.component("comp1").physics("tcd").feature("pce1").feature("per3").set("i0Type", "userdef");
     model.component("comp1").physics("tcd").feature("pce1").feature("per3")
          .set("i0", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
     model.component("comp1").physics("tcd").feature("pce1").feature("per3")
@@ -1350,11 +1330,9 @@ public class SofTer {
     model.component("comp2").physics("tcd2").feature("pce1").feature("per1").active(false);
     model.component("comp2").physics("tcd2").feature("pce1").feature("per1").label("Dummy");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per2").set("Vi0", new int[][]{{0}, {1}});
-    model.component("comp2").physics("tcd2").feature("pce1").feature("per2")
-         .set("Eeq_ref", "pd + pm + Vpre_anode + Vstab*step_int(0.1/2*cCl/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per2").set("Eeq_ref", "pd + pm + Vpre_anode");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per2").set("MaterialOption", "mat10");
-    model.component("comp2").physics("tcd2").feature("pce1").feature("per2")
-         .set("Eeq", "pd + pm + Vpre_anode + Vstab*step_int(0.1/2*cCl/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per2").set("Eeq", "pd + pm + Vpre_anode");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per2")
          .set("cref", new String[][]{{"cK"}, {"cCl"}});
     model.component("comp2").physics("tcd2").feature("pce1").feature("per2").set("i0Type", "userdef");
@@ -1364,9 +1342,8 @@ public class SofTer {
     model.component("comp2").physics("tcd2").feature("pce1").feature("per2").label("Double Layer Reaction Anode");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per3").set("Vi0", new int[][]{{-1}, {0}});
     model.component("comp2").physics("tcd2").feature("pce1").feature("per3")
-         .set("Eeq_ref", "pd + pm + Vpre_cathode - Vstab*step_int(0.1/2*cK/c0)");
-    model.component("comp2").physics("tcd2").feature("pce1").feature("per3")
-         .set("Eeq", "pd + pm + Vpre_cathode - Vstab*step_int(0.1/2*cK/c0)");
+         .set("Eeq_ref", "pd + pm + Vpre_cathode");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per3").set("Eeq", "pd + pm + Vpre_cathode");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per3")
          .set("cref", new String[][]{{"cK"}, {"cCl"}});
     model.component("comp2").physics("tcd2").feature("pce1").feature("per3").set("i0Type", "userdef");
@@ -1388,11 +1365,9 @@ public class SofTer {
          .label("Intercalation Cathode [enable with intercalation]");
     model.component("comp2").physics("tcd2").feature("pce1").feature("pdl1").active(false);
     model.component("comp2").physics("tcd2").feature("pce1").feature("per5").set("Vi0", new int[][]{{0}, {1}});
-    model.component("comp2").physics("tcd2").feature("pce1").feature("per5")
-         .set("Eeq_ref", "pd + pm + Vpre_anode + Vstab*step_int(0.1/2*cCl/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5").set("Eeq_ref", "pd + pm + Vpre_anode");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per5").set("Eeq_mat", "userdef");
-    model.component("comp2").physics("tcd2").feature("pce1").feature("per5")
-         .set("Eeq", "pd + pm + Vpre_anode + Vstab*step_int(0.1/2*cCl/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per5").set("Eeq", "pd + pm + Vpre_anode");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per5")
          .set("i0_ref", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per5")
@@ -1401,10 +1376,9 @@ public class SofTer {
     model.component("comp2").physics("tcd2").feature("pce1").feature("per5").active(false);
     model.component("comp2").physics("tcd2").feature("pce1").feature("per5").label("Double Layer Anode");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per6")
-         .set("Eeq_ref", "pd + pm + Vpre_cathode - Vstab*step_int(0.1/2*cK/c0)");
+         .set("Eeq_ref", "pd + pm + Vpre_cathode");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per6").set("Eeq_mat", "userdef");
-    model.component("comp2").physics("tcd2").feature("pce1").feature("per6")
-         .set("Eeq", "pd + pm + Vpre_cathode - Vstab*step_int(0.1/2*cK/c0)");
+    model.component("comp2").physics("tcd2").feature("pce1").feature("per6").set("Eeq", "pd + pm + Vpre_cathode");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per6")
          .set("i0_ref", "1/R_k2*1/a*1/(F_const/(R_const*295[K]))/vol");
     model.component("comp2").physics("tcd2").feature("pce1").feature("per6")
@@ -1501,11 +1475,6 @@ public class SofTer {
     model.component("comp2").physics("ge4").feature("ge2").set("initialValueU", "c0");
     model.component("comp2").physics("ge4").feature("ge2").set("SourceTermQuantity", "none");
     model.component("comp2").physics("ge4").feature("ge2").set("CustomSourceTermUnit", "mM/s");
-
-    return model;
-  }
-
-  public static Model run5(Model model) {
     model.component("comp2").physics("ge4").feature("ge2").active(false);
     model.component("comp2").physics("ge4").feature("ge2").label("Batch Flow [optional]");
     model.component("comp2").physics("ev2").label("Events Switching");
@@ -1514,10 +1483,12 @@ public class SofTer {
     model.component("comp2").physics("ev2").feature("expl1").set("period", "tPer");
     model.component("comp2").physics("ev2").feature("expl1").set("reInitName", "ON");
     model.component("comp2").physics("ev2").feature("expl1").set("reInitValue", 1);
+    model.component("comp2").physics("ev2").feature("expl1").label("Explicit Event 1 [disable with implicit]");
     model.component("comp2").physics("ev2").feature("expl2").set("start", "tSwitch");
     model.component("comp2").physics("ev2").feature("expl2").set("period", "tPer");
     model.component("comp2").physics("ev2").feature("expl2").set("reInitName", "ON");
     model.component("comp2").physics("ev2").feature("expl2").set("reInitValue", 0);
+    model.component("comp2").physics("ev2").feature("expl2").label("Explicit Event 2 [disable with implicit]");
     model.component("comp2").physics("ev2").feature("impl1").set("condition", "tooHigh>0");
     model.component("comp2").physics("ev2").feature("impl1").set("reInitName", "ON");
     model.component("comp2").physics("ev2").feature("impl1").set("reInitValue", 0);
@@ -1526,6 +1497,11 @@ public class SofTer {
          .label("Implicit Threshold Upper [enable with implicit] ");
     model.component("comp2").physics("ev2").feature("impl2").set("condition", "tooLow<0");
     model.component("comp2").physics("ev2").feature("impl2").set("reInitName", "ON");
+
+    return model;
+  }
+
+  public static Model run5(Model model) {
     model.component("comp2").physics("ev2").feature("impl2").set("reInitValue", 1);
     model.component("comp2").physics("ev2").feature("impl2").active(false);
     model.component("comp2").physics("ev2").feature("impl2")
@@ -1583,7 +1559,7 @@ public class SofTer {
     model.component("comp3").physics("tcd3").feature("pce1").set("epss", "1-ptot");
     model.component("comp3").physics("tcd3").feature("pce1").set("FilmResistanceType", "SurfaceResistance");
     model.component("comp3").physics("tcd3").feature("pce1")
-         .set("Rfilm", "(1/k_film)*c0/min(min(cCl,cK),cCa) *Rc*a*vol");
+         .set("Rfilm", "(1/k_film)/min(min(cK/c0_K,cCl/c0_Cl),cCa/c0_Ca)*Rc*a*vol");
     model.component("comp3").physics("tcd3").feature("pce1")
          .set("D_cCa", new String[][]{{"D_Ca"}, {"0"}, {"0"}, {"0"}, {"D_Ca"}, {"0"}, {"0"}, {"0"}, {"D_Ca"}});
     model.component("comp3").physics("tcd3").feature("pce1").feature("per1")
@@ -1697,6 +1673,11 @@ public class SofTer {
     model.component("comp3").physics("tcd3").feature("in1").label("Inflow [enable with ft-CDI]");
     model.component("comp3").physics("tcd3").feature("out1").active(false);
     model.component("comp3").physics("tcd3").feature("out1").label("Outflow [enable with ft-CDI]");
+    model.component("comp3").physics("tcd3").feature("wkCa")
+         .set("weakExpression", "(down(test(cCa))-up(test(cCa)))*(P_Ca_mem*(up(cCa)-down(cCa)*exp(zCa*(down(phil)-up(phil))/V_T)))+zCa*F_const*(down(test(phil))-up(test(phil)))*(P_Ca_mem*(up(cCa)-down(cCa)*exp(zCa*(down(phil)-up(phil))/V_T)))");
+    model.component("comp3").physics("tcd3").feature("wkCa").active(false);
+    model.component("comp3").physics("tcd3").feature("wkCa")
+         .label("Ca Transfer Membrane Cathode [enable with membrane]");
     model.component("comp3").physics("dode5").label("Adsorption");
     model.component("comp3").physics("dode5").prop("Units").set("CustomSourceTermUnit", "mM/s");
     model.component("comp3").physics("dode5").feature("dode1")
@@ -1770,14 +1751,17 @@ public class SofTer {
     model.component("comp3").physics("ev3").feature("expl1").set("period", "tPer");
     model.component("comp3").physics("ev3").feature("expl1").set("reInitName", "ON");
     model.component("comp3").physics("ev3").feature("expl1").set("reInitValue", 1);
+    model.component("comp3").physics("ev3").feature("expl1").label("Explicit Event 1 [disable with implicit]");
     model.component("comp3").physics("ev3").feature("expl2").set("start", "tSwitch");
     model.component("comp3").physics("ev3").feature("expl2").set("period", "tPer");
     model.component("comp3").physics("ev3").feature("expl2").set("reInitName", new String[][]{{"ON"}, {"sep"}});
     model.component("comp3").physics("ev3").feature("expl2")
          .set("reInitValue", new String[][]{{"0"}, {"1/((cumRem_K_sep/c0_K)/((cumRem_Ca_sep+1e-5)/c0_Ca))"}});
+    model.component("comp3").physics("ev3").feature("expl2").label("Explicit Event 2 [disable with implicit]");
     model.component("comp3").physics("ev3").feature("impl1").set("condition", "tooHigh>0");
-    model.component("comp3").physics("ev3").feature("impl1").set("reInitName", "ON");
-    model.component("comp3").physics("ev3").feature("impl1").set("reInitValue", 0);
+    model.component("comp3").physics("ev3").feature("impl1").set("reInitName", new String[][]{{"ON"}, {"sep"}});
+    model.component("comp3").physics("ev3").feature("impl1")
+         .set("reInitValue", new String[][]{{"0"}, {"1/((cumRem_K_sep/c0_K)/((cumRem_Ca_sep+1e-5)/c0_Ca))"}});
     model.component("comp3").physics("ev3").feature("impl1").active(false);
     model.component("comp3").physics("ev3").feature("impl1")
          .label("Implicit Threshold Upper [enable with implicit] ");
@@ -1820,8 +1804,18 @@ public class SofTer {
     model.component("comp3").physics("ge8").feature("ge3").set("SourceTermQuantity", "none");
     model.component("comp3").physics("ge8").feature("ge3").set("CustomSourceTermUnit", "mg/g/s");
     model.component("comp3").physics("ge8").feature("ge3").label("Cumulative Removal (for separation)");
-
-    model.component("comp1").multiphysics("rfd1").active(false);
+    model.component("comp1").physics("spf").label("Creeping Flow (Darcy drag in electrodes)");
+    model.component("comp1").physics("spf").prop("ShapeProperty").set("order_fluid", 2);
+    model.component("comp1").physics("spf").prop("PhysicalModelProperty").set("StokesFlowProp", true);
+    model.component("comp1").physics("spf").prop("ConsistentStabilization").set("StreamlineDiffusion", false);
+    model.component("comp1").physics("spf").prop("ConsistentStabilization").set("CrosswindDiffusion", false);
+    model.component("comp1").physics("spf").feature("fp1").set("rho_mat", "userdef");
+    model.component("comp1").physics("spf").feature("fp1").set("mu_mat", "userdef");
+    model.component("comp1").physics("spf").feature("fp1").set("mu", "mu_w");
+    model.component("comp1").physics("spf").feature("vf1")
+         .set("F", new String[][]{{"-mu_w/kappa_e*u"}, {"-mu_w/kappa_e*v"}, {"0"}});
+    model.component("comp1").physics("spf").feature("vf1").label("Darcy Drag Electrodes");
+    model.component("comp1").physics("spf").feature("inl1").set("U0in", "v0");
 
     model.component("comp1").mesh("mesh1").feature("size").set("hauto", 3);
     model.component("comp1").mesh("mesh1").feature("size").set("table", "cfd");
@@ -1874,14 +1868,14 @@ public class SofTer {
     model.component("comp2").probe("var2").set("probename", "Vtot");
     model.component("comp2").probe("var2").set("expr", "Vext");
     model.component("comp2").probe("var2").set("descr", "State variable Vext");
-    model.component("comp2").probe("var2").set("table", "tbl1");
-    model.component("comp2").probe("var2").set("window", "window2");
-    model.component("comp2").probe("var2").set("unit", "1");
 
     return model;
   }
 
   public static Model run6(Model model) {
+    model.component("comp2").probe("var2").set("table", "tbl1");
+    model.component("comp2").probe("var2").set("window", "window2");
+    model.component("comp2").probe("var2").set("unit", "1");
     model.component("comp2").probe("dom12").active(false);
     model.component("comp2").probe("dom12").label("State of charge [enable with intercalation]");
     model.component("comp2").probe("dom12").set("probename", "soc_probe");
@@ -1924,10 +1918,10 @@ public class SofTer {
     model.component("comp1").probe("dom2").label("State of Charge [enable with intercalation]");
     model.component("comp1").probe("dom2").set("probename", "soc_probe");
     model.component("comp1").probe("dom2").set("expr", "cads_surf/cads_max");
-    model.component("comp1").probe("dom2").set("unit", "");
     model.component("comp1").probe("dom2").set("descr", "cads_surf/cads_max");
     model.component("comp1").probe("dom2").set("table", "tbl1");
     model.component("comp1").probe("dom2").set("window", "window2");
+    model.component("comp1").probe("dom2").set("unit", "");
     model.component("comp3").probe("dom6").label("total_current");
     model.component("comp3").probe("dom6").set("type", "integral");
     model.component("comp3").probe("dom6").set("probename", "current");
@@ -2013,46 +2007,41 @@ public class SofTer {
     model.component("comp3").probe("point3").set("table", "tbl1");
     model.component("comp3").probe("point3").set("window", "window2");
 
-    model.component("comp1").physics("br").feature("fmp1").set("epsilon_p_mat", "from_mat");
-
     model.study().create("std1");
     model.study("std1").create("stat", "Stationary");
     model.study("std1").create("time", "Transient");
     model.study("std1").feature("stat")
-         .set("activate", new String[]{"br", "on", "tcd", "off", "Veff", "off", "ge", "off", "ev", "off", 
-         "dode", "off", "dode3", "off", "ge2", "off", "tcd2", "off", "dode2", "off", 
-         "dode4", "off", "ge3", "off", "ge4", "off", "ev2", "off", "ge5", "off", 
-         "tcd3", "off", "dode5", "off", "dode6", "off", "ge6", "off", "ge7", "off", 
-         "ev3", "off", "ge8", "off", "frame:spatial1", "on", "frame:spatial2", "on", "frame:spatial3", "on", 
+         .set("activate", new String[]{"tcd", "off", "Veff", "off", "ge", "off", "ev", "off", "dode", "off", 
+         "dode3", "off", "ge2", "off", "tcd2", "off", "dode2", "off", "dode4", "off", 
+         "ge3", "off", "ge4", "off", "ev2", "off", "ge5", "off", "tcd3", "off", 
+         "dode5", "off", "dode6", "off", "ge6", "off", "ge7", "off", "ev3", "off", 
+         "ge8", "off", "spf", "on", "frame:spatial1", "on", "frame:spatial2", "on", "frame:spatial3", "on", 
          "frame:material1", "on", "frame:material3", "on", "frame:material4", "on"});
     model.study("std1").feature("time")
-         .set("activate", new String[]{"br", "off", "tcd", "on", "Veff", "on", "ge", "on", "ev", "on", 
-         "dode", "on", "dode3", "on", "ge2", "on", "tcd2", "off", "dode2", "off", 
-         "dode4", "off", "ge3", "off", "ge4", "off", "ev2", "off", "ge5", "off", 
-         "tcd3", "off", "dode5", "off", "dode6", "off", "ge6", "off", "ge7", "off", 
-         "ev3", "off", "ge8", "off", "frame:spatial1", "on", "frame:spatial2", "on", "frame:spatial3", "on", 
+         .set("activate", new String[]{"tcd", "on", "Veff", "on", "ge", "on", "ev", "on", "dode", "on", 
+         "dode3", "on", "ge2", "on", "tcd2", "off", "dode2", "off", "dode4", "off", 
+         "ge3", "off", "ge4", "off", "ev2", "off", "ge5", "off", "tcd3", "off", 
+         "dode5", "off", "dode6", "off", "ge6", "off", "ge7", "off", "ev3", "off", 
+         "ge8", "off", "spf", "off", "frame:spatial1", "on", "frame:spatial2", "on", "frame:spatial3", "on", 
          "frame:material1", "on", "frame:material3", "on", "frame:material4", "on"});
-    model.study("std1").feature("time").set("activateCoupling", new String[]{"rfd1", "on"});
     model.study().create("std2");
     model.study("std2").create("time", "Transient");
     model.study("std2").feature("time")
-         .set("activate", new String[]{"br", "off", "tcd", "off", "Veff", "off", "ge", "off", "ev", "off", 
-         "dode", "off", "dode3", "off", "ge2", "off", "tcd2", "on", "dode2", "on", 
-         "dode4", "on", "ge3", "on", "ge4", "on", "ev2", "on", "ge5", "on", 
-         "tcd3", "off", "dode5", "off", "dode6", "off", "ge6", "off", "ge7", "off", 
-         "ev3", "off", "ge8", "off", "frame:spatial1", "on", "frame:spatial2", "on", "frame:spatial3", "on", 
+         .set("activate", new String[]{"tcd", "off", "Veff", "off", "ge", "off", "ev", "off", "dode", "off", 
+         "dode3", "off", "ge2", "off", "tcd2", "on", "dode2", "on", "dode4", "on", 
+         "ge3", "on", "ge4", "on", "ev2", "on", "ge5", "on", "tcd3", "off", 
+         "dode5", "off", "dode6", "off", "ge6", "off", "ge7", "off", "ev3", "off", 
+         "ge8", "off", "spf", "off", "frame:spatial1", "on", "frame:spatial2", "on", "frame:spatial3", "on", 
          "frame:material1", "on", "frame:material3", "on", "frame:material4", "on"});
-    model.study("std2").feature("time").set("activateCoupling", new String[]{"rfd1", "on"});
     model.study().create("std3");
     model.study("std3").create("time", "Transient");
     model.study("std3").feature("time")
-         .set("activate", new String[]{"br", "off", "tcd", "off", "Veff", "off", "ge", "off", "ev", "off", 
-         "dode", "off", "dode3", "off", "ge2", "off", "tcd2", "off", "dode2", "off", 
-         "dode4", "off", "ge3", "off", "ge4", "off", "ev2", "off", "ge5", "off", 
-         "tcd3", "on", "dode5", "on", "dode6", "on", "ge6", "on", "ge7", "on", 
-         "ev3", "on", "ge8", "on", "frame:spatial1", "on", "frame:spatial2", "on", "frame:spatial3", "on", 
+         .set("activate", new String[]{"tcd", "off", "Veff", "off", "ge", "off", "ev", "off", "dode", "off", 
+         "dode3", "off", "ge2", "off", "tcd2", "off", "dode2", "off", "dode4", "off", 
+         "ge3", "off", "ge4", "off", "ev2", "off", "ge5", "off", "tcd3", "on", 
+         "dode5", "on", "dode6", "on", "ge6", "on", "ge7", "on", "ev3", "on", 
+         "ge8", "on", "spf", "off", "frame:spatial1", "on", "frame:spatial2", "on", "frame:spatial3", "on", 
          "frame:material1", "on", "frame:material3", "on", "frame:material4", "on"});
-    model.study("std3").feature("time").set("activateCoupling", new String[]{"rfd1", "on"});
 
     model.sol().create("sol3");
     model.sol("sol3").study("std1");
@@ -2361,28 +2350,27 @@ public class SofTer {
     model.result("pg44").create("glob1", "Global");
     model.result("pg44").feature("glob1").set("expr", new String[]{"c_out"});
     model.result("pg7").create("surf1", "Surface");
+    model.result("pg7").feature("surf1").set("expr", "br.U");
     model.result("pg8").create("con1", "Contour");
     model.result("pg8").feature("con1").set("expr", "p");
     model.result("pg9").create("surf1", "Surface");
     model.result("pg9").create("arws1", "ArrowSurface");
     model.result("pg9").feature("surf1").set("expr", "phil2");
-    model.result("pg9").feature("arws1").set("expr", new String[]{"tcd.Ilx", "tcd.Ily"});
     model.result("pg10").create("arws1", "ArrowSurface");
-    model.result("pg10").feature("arws1").set("expr", new String[]{"tcd.Ilx", "tcd.Ily"});
     model.result("pg10").feature("arws1").create("col1", "Color");
     model.result("pg10").feature("arws1").feature("col1").set("expr", "root.comp1.tcd.IlMag");
     model.result("pg11").create("surf1", "Surface");
     model.result("pg11").create("arws1", "ArrowSurface");
     model.result("pg11").feature("surf1").set("expr", "phis2");
+    model.result("pg11").feature("arws1").set("expr", new String[]{"tcd.Isx", "tcd.Isy"});
+    model.result("pg12").create("arws1", "ArrowSurface");
+    model.result("pg12").feature("arws1").set("expr", new String[]{"tcd.Isx", "tcd.Isy"});
+    model.result("pg12").feature("arws1").create("col1", "Color");
 
     return model;
   }
 
   public static Model run7(Model model) {
-    model.result("pg11").feature("arws1").set("expr", new String[]{"tcd.Isx", "tcd.Isy"});
-    model.result("pg12").create("arws1", "ArrowSurface");
-    model.result("pg12").feature("arws1").set("expr", new String[]{"tcd.Isx", "tcd.Isy"});
-    model.result("pg12").feature("arws1").create("col1", "Color");
     model.result("pg12").feature("arws1").feature("col1").set("expr", "root.comp1.tcd.IsMag");
     model.result("pg13").create("surf1", "Surface");
     model.result("pg13").create("str1", "Streamline");
@@ -2813,14 +2801,14 @@ public class SofTer {
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").label("Multigrid 1.1");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").set("prefun", "saamg");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").set("maxcoarsedof", 50000);
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").set("saamgcompwise", true);
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").set("compactaggregation", true);
+    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("pr").label("Presmoother 1");
 
     return model;
   }
 
   public static Model run8(Model model) {
-    model.sol("sol8").feature("t1").feature("i1").feature("mg1").set("saamgcompwise", true);
-    model.sol("sol8").feature("t1").feature("i1").feature("mg1").set("compactaggregation", true);
-    model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("pr").label("Presmoother 1");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("pr").feature("soDef").label("SOR 1");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("pr").feature("sl1").label("SOR Line 1.1");
     model.sol("sol8").feature("t1").feature("i1").feature("mg1").feature("po").label("Postsmoother 1");
@@ -3098,6 +3086,8 @@ public class SofTer {
     model.result("pg7").label("Study 1: Velocity (br)");
     model.result("pg7").set("frametype", "spatial");
     model.result("pg7").feature("surf1").label("Surface");
+    model.result("pg7").feature("surf1").set("unit", "m/s");
+    model.result("pg7").feature("surf1").set("descr", "Velocity magnitude");
     model.result("pg7").feature("surf1").set("colortable", "RainbowClassic");
     model.result("pg7").feature("surf1").set("smooth", "internal");
     model.result("pg7").feature("surf1").set("resolution", "normal");
@@ -3243,14 +3233,14 @@ public class SofTer {
     model.result("pg22").feature("lngr2").set("legendprefix", "Cl ");
     model.result("pg22").feature("lngr2").set("resolution", "normal");
     model.result("pg23").label("Study 2: Concentration, K (tcd2)");
+    model.result("pg23").set("looplevelinput", new String[]{"manual"});
+    model.result("pg23").set("looplevel", new int[]{16});
+    model.result("pg23").set("titletype", "custom");
 
     return model;
   }
 
   public static Model run9(Model model) {
-    model.result("pg23").set("looplevelinput", new String[]{"manual"});
-    model.result("pg23").set("looplevel", new int[]{16});
-    model.result("pg23").set("titletype", "custom");
     model.result("pg23").set("prefixintitle", "Species K:");
     model.result("pg23").set("typeintitle", false);
     model.result("pg23").set("xlabel", "Spatial coordinates, x component (m)");

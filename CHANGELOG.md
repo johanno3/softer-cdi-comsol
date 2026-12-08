@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-08: Model update (2D runs in COMSOL 6.3, no flow module needed, multi-ion membranes)
+
+Applied with `tools/model_update_2026_12.py` in [softer-agent](https://github.com/johanno3/softer-agent); every change was checked against the expected old state and verified by solving.
+
+**2D component**
+
+- **Runs in COMSOL 6.3.** Its double-layer reactions now use the same *Nernst equation* option with the species' own concentrations as reference (cK, cCl) as the 1D components; before, Study 1 stopped with `Undefined variable ... Vi0N`.
+- **Brinkman Equations replaced by Laminar Flow**, so the model needs only base COMSOL plus a module with the Tertiary Current Distribution, Nernst–Planck interface. Creeping (Stokes) flow, P2+P1 elements, consistent stabilization off, and a Darcy drag −μ_w/κ_e·u in the porous electrodes (new parameters `kappa_e` = 8.9e-12 m² and `mu_w`). Compared with Brinkman: velocity profiles within 0.4 %, flow share inside the electrodes 3.6e-4 vs 3.7e-4, salt adsorption over a charging half-cycle 5.131 vs 5.142 mg/g; with a less permeable (porous) spacer the same 12.9 % of the flow passes the electrodes.
+- The unused *Reacting Flow* coupling node was removed.
+
+**Stabilization**
+
+- The term ±`Vstab`·step_int(0.05·c/c0) was removed from the double-layer reactions (1D and 2D). Tests at 0.2–20 mM, with constant voltage and constant current, showed no benefit (results within ~2.5 %, runs as fast or faster without it). `Vstab` remains in the intercalation equations.
+- Multi-ion film resistance: each species is now measured relative to its own feed concentration, `Rfilm = (1/k_film)/min(cK/c0_K, cCl/c0_Cl, cCa/c0_Ca)·Rc·a·vol` (was `c0/min(cCl, cK, cCa)`). The old form made a trace species inflate the resistance of the whole electrode (5 mM K⁺ + 0.01 mM Ca²⁺ with membranes: 1.7 instead of 6.9 mg/g); switching it off entirely made very dilute feeds (0.2 mM K⁺ + 0.1 mM Ca²⁺) fail. Identical to the old form at feed concentration.
+
+**Multi-ion membranes**
+
+- New node **Ca Transfer Membrane Cathode [enable with membrane]**: COMSOL's thin ion-exchange membrane carries one species, so the cathode membrane (K⁺) blocked Ca²⁺ completely. The node adds Ca²⁺ transfer across the membrane point, J = P_Ca_mem·(c_up − c_down·exp(z_Ca·Δφ/V_T)), with the charge it carries. Checked: charge-conserving (K + 2·Ca = Cl, charge efficiency ≈ 1 in MCDI), independent of P_Ca_mem over 0.1–10×, and with trace Ca identical to the single-salt MCDI result.
+
+**Smaller items**
+
+- Multi-ion: the separation factor `sep` is also stored by Implicit Threshold Upper (voltage switching).
+- `iCC_0` default `C*Vext_0/tSwitch` (was `2*C*Vext_0/tSwitch`, i.e. twice the current needed to pass C·V per half-cycle).
+- Explicit Events 1/2 of the 1D and multi-ion components labelled `[disable with implicit]`.
+
+The default 1D and multi-ion results are unchanged (1D: 5.149 mg/g, charge efficiency 0.640; multi-ion: 2.156 mg/g, 0.241, Ca/K 2.95).
+
 ## 2026-11-30: Corrected model (replaces the first GitHub upload)
 
 The first GitHub upload (2026-11-27) was made from a later working copy ("SofTer demo") that did not run in COMSOL 6.3: Study 2 (1D) and Study 3 (multi-ion) stopped with `Undefined variable ... per3.Vi0N` / `per2.Vi0N`. The model has been rebuilt from the original 2023 model, with the intended release changes re-applied and the issues below fixed. If you downloaded the model before 2026-11-30, please use this version.

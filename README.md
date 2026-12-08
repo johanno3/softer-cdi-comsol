@@ -2,7 +2,7 @@
 
 **Software for Tertiary-current-distribution simulations of capacitive deionization (CDI)**, built in COMSOL Multiphysics.
 
-SofTer is a single COMSOL model that simulates a wide range of CDI processes in one framework: flow-by and flow-through CDI, membrane CDI (MCDI), flow-electrode CDI (FCDI), intercalation electrodes, and multi-ion solutions, with constant-voltage (CV) or constant-current (CC) charging in continuous or batch flow. Every ionic species is resolved individually through a tertiary current distribution (Nernst–Planck transport with porous electrodes), and the model includes numerical stabilization so that otherwise unstable cases (ion starvation, near-full intercalation, multi-ion adsorption balance) still run.
+SofTer is a single COMSOL model that simulates a wide range of CDI processes in one framework: flow-by and flow-through CDI, membrane CDI (MCDI), flow-electrode CDI (FCDI), intercalation electrodes, and multi-ion solutions, with constant-voltage (CV) or constant-current (CC) charging in continuous or batch flow. Every ionic species is resolved individually through a tertiary current distribution (Nernst–Planck transport with porous electrodes), and the model includes numerical stabilization where it is needed (near-full or near-empty intercalation electrodes, very dilute multi-ion feeds) so that these cases still run.
 
 > **Update 2026-11-30:** the model file was replaced. The first upload (2026-11-27) did not run in COMSOL 6.3. If you downloaded it before 30 November 2026, please download it again. See [CHANGELOG.md](CHANGELOG.md).
 
@@ -26,7 +26,7 @@ A video tutorial is deposited with the original release on Mendeley Data: https:
 
 - **COMSOL Multiphysics 6.3** (the model was last saved in 6.3.0.420; older versions cannot open it).
 - A module providing the **Tertiary Current Distribution, Nernst–Planck** interface (e.g. the Electrochemistry, Battery Design, Corrosion or Electrodeposition Module).
-- For the 2D component only: a module providing the **Brinkman Equations** interface (e.g. the CFD, Porous Media Flow or Subsurface Flow Module). The 1D components do not need it.
+- No flow module is needed: the water flow of the 2D component uses the **Laminar Flow** interface of base COMSOL (with a Darcy drag term in the porous electrodes).
 
 ## Quick start
 
@@ -35,7 +35,7 @@ A video tutorial is deposited with the original release on Mendeley Data: https:
 
    | Component | Study | Use for |
    |---|---|---|
-   | Component 1 [use with 2D] | Study 1 [run with 2D] | Spatially resolved flow-by CDI including the water flow field (Brinkman). |
+   | Component 1 [use with 2D] | Study 1 [run with 2D] | Spatially resolved flow-by CDI including the water flow field (Laminar Flow with Darcy drag in the electrodes). |
    | Component 2 [use with 1D] | Study 2 [run with 1D] | Fast simulations of a single salt (K⁺/Cl⁻); also FCDI and flow-through CDI. |
    | Component 3 [use with multi-ion] | Study 3 [run with 1D multi-ion] | Mixtures (K⁺, Ca²⁺, Cl⁻), selectivity. |
 
@@ -58,7 +58,7 @@ A video tutorial is deposited with the original release on Mendeley Data: https:
 Each component contains the same set of interfaces:
 
 - **Tertiary Current Distribution, Nernst–Planck**: ionic transport, currents, porous electrodes; sub-nodes for membranes and intercalation.
-- **Brinkman Equations** (2D only): water flow through spacer and electrodes.
+- **Laminar Flow (Darcy drag in electrodes)** (2D only): water flow through spacer and electrodes. Creeping (Stokes) flow with a volume force −μ/κ·u in the porous electrodes, which is equivalent to the Brinkman equations for these conditions (tested: flow field within 0.4 %, salt adsorption within 0.2 %).
 - **Charging Mode: Choose One**: CV or CC operation (effective/external voltage).
 - **Flow Mode: Choose One**: continuous or batch flow.
 - **Events Switching**: switching between desalination and regeneration, by time or optionally by voltage thresholds.

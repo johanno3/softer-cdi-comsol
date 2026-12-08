@@ -37,15 +37,16 @@ The run length is then set by `tMax` (default `tPer − 2 s` = `2·tSwitch − 2
 
 Parameters, group *Constant Current (CC)*: `Vupper`, `Vlower`.
 
-Multi-ion component: Explicit Event 2 also stores the separation factor `sep` at the end of each charging step. With voltage switching this is not updated yet; the corresponding place would be **Implicit Threshold Upper** (which, like Explicit Event 2, sets `ON = 0`).
+Multi-ion component: the separation factor `sep` is stored at the end of each charging step, by Explicit Event 2 with time switching and by **Implicit Threshold Upper** with voltage switching.
 
 ## Membrane CDI (MCDI)
 
 Under **Tertiary Current Distribution, Nernst–Planck**:
 - Enable **Membrane Anode [enable with membrane]**.
 - Enable **Membrane Cathode [enable with membrane]**.
+- Multi-ion component: also enable **Ca Transfer Membrane Cathode [enable with membrane]**. COMSOL's thin ion-exchange membrane carries a single species (K⁺ at the cathode), so without this node the cathode membrane blocks Ca²⁺. The node adds Ca²⁺ transfer across the membrane (Boltzmann-consistent with the membrane potential, including the charge it carries), so both cations pass and Cl⁻ stays blocked.
 
-Parameters, group *Membrane*: `Lmem` (membrane thickness).
+Parameters, group *Membrane*: `Lmem` (membrane thickness), `P_Ca_mem` (Ca permeance of the cathode membrane, default `D_Ca/Lmem`, i.e. not limiting).
 
 ## Intercalation electrodes
 
